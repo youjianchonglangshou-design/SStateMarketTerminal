@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIONEX 全市場日 MA3 平軌突破掃描｜SState v1.0.0</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;color:#dce7f5;background:#081626}
+*{box-sizing:border-box}body{margin:0;padding:20px}.shell{max-width:1350px;margin:auto}
+h1{font-size:23px;color:#e6f3ff;margin:0 0 6px}.subtitle{margin:0 0 15px;color:#92a7c2;font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:13px}
+button{border:1px solid #365977;background:#183953;border-radius:7px;color:#dfebfa;padding:9px 14px;font-weight:700;cursor:pointer}button.primary{background:#176899;border-color:#29a3d0;color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.note{background:#101e31;border:1px solid #38516b;border-radius:7px;padding:10px 12px;font-size:14px;line-height:1.65}
+.yellow{color:#f8cf31}.cyan{color:#2ad3e5}.up{color:#42dbad}.flat{color:#d9e2f2}.turn{color:#e6c257}.down{color:#f3839b}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:13px 0}
+.stat{background:#14263a;border:1px solid #355370;border-radius:8px;padding:10px}.stat small{font-size:12px;color:#b1c0d5}.stat b{display:block;font-size:24px;margin-top:3px}
+progress{height:9px;width:100%;accent-color:#6ac9be}.progress{font-size:13px;color:#9fbad3;margin:8px 0 13px}
+.gridbox{border:1px solid #2d4964;background:#101c2e;border-radius:8px;overflow:auto;max-height:73vh}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:13px;text-align:center}th{position:sticky;top:0;background:#1a2d45;color:#b6d8ef;z-index:1}td,th{padding:9px 10px;border-bottom:1px solid #293e55}tr:nth-child(even){background:#132236}tbody tr:hover{background:#243b55}
+a{color:#a3e2f3;text-decoration:none;font-weight:750}a:hover{text-decoration:underline}
+.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-weight:800;background:#31435f;color:#dee3f4;font-size:12px}
+.pill.s3{background:linear-gradient(#faeb55,#d6a800);color:#3d2d07}.pill.s05{background:linear-gradient(#d4a1fe,#7c40ba);color:#22112a}.pill.s1{background:linear-gradient(#629dff,#2155a7);color:white}.pill.s2{background:linear-gradient(#3af0bc,#087760);color:#033b34}.pill.s0{background:#9baaba;color:#102333}.pill.other-up{background:#18866c;color:#e4fff5}.pill.other-dn{background:#a43750;color:#fff}
+.tone{font-weight:800}.tone:before{content:'●';font-size:9px;margin-right:6px} .muted{color:#7d98b2}
+.warning{font-size:11px;color:#f2be69}.sm{font-size:11px;color:#8b9fbb}details{margin-top:14px;font-size:13px}pre{white-space:pre-wrap;overflow:auto;max-height:190px;padding:10px;border:1px solid #344d64;background:#0a1524;color:#adc6df}
+footer{margin:11px 0;color:#8197ae;font-size:12px}
+@media(max-width:640px){body{padding:9px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:19px}.note{font-size:12px}}
+
+/* 表格標題排序：沿用原版配色，不更動掃描邏輯 */
+th[data-sort]{padding:0}
+th[data-sort] .th-sort{display:flex;justify-content:center;align-items:center;gap:5px;width:100%;min-height:33px;padding:9px 10px;white-space:nowrap;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+th[data-sort] .th-sort:hover{background:#284462;color:#f6fcff}
+th[data-sort] .th-sort:focus-visible{outline:2px solid #6cdaf5;outline-offset:-3px}
+th[data-sort] .sort-arrow{font-size:11px;color:#728ea8}
+th[data-sort][aria-sort="ascending"] .sort-arrow,th[data-sort][aria-sort="descending"] .sort-arrow{color:#ffdb4a}
+ .lime{color:#a3e635}.compression-track{height:4px;width:76px;margin:4px auto 0;background:#294054;border-radius:4px;overflow:hidden}.compression-fill{height:100%;background:currentColor;border-radius:4px} .controls label{white-space:nowrap;display:flex;align-items:center;gap:5px}.controls input{accent-color:#42dbad} 
+</style>
+<script src="../monitor-engine.js?v=0.3.22"></script>
+<script src="./daily-ma3-engine.js?v=1.0.0"></script>
+</head>
+<body><main class="shell">
+<h1>SState Market Terminal｜PIONEX 全市場日 MA3 平軌突破掃描 <small class="sm">v1.0.0</small></h1>
+<p class="subtitle">使用原版 monitor.js 的資料流程：TradingView PIONEX 清單及盤中行情＋SState 歷史日 K＋原版 BB(20,2)／中軌斜率計算</p>
+<div class="controls"><button id="run" class="primary">立即掃描全部</button><button id="stop" disabled>停止</button><button id="csv" disabled>匯出 MA3 CSV</button><button id="resetSort">恢復策略排序</button><label class="sm"><input type="checkbox" id="allStates"> 顯示非平緩標的</label><span id="stamp" class="sm"></span></div>
+<div class="note"><b>篩選條件：</b><span class="yellow">日中軌平緩</span>（可切換顯示全部）。MA3 差% 正負皆保留；平緩天數由多至少、布林壓縮% 由小至大。<span class="up">↑ 上斜</span> ／ → 平緩 ／ <span class="turn">↘ 下降走平中</span> ／ <span class="down">↓ 下斜</span>。日線 1D（台灣 08:00 換日）</div>
+<div class="stats">
+<div class="stat"><small>TradingView PIONEX 清單</small><b id="total">—</b></div>
+<div class="stat"><small>已分析</small><b id="done">0</b></div>
+<div class="stat"><small>符合目前篩選</small><b id="matched" class="yellow">0</b></div>
+<div class="stat"><small>套用當前 Scanner 行情</small><b id="live">0</b></div>
+<div class="stat"><small>資料不足／失敗</small><b id="failed">0</b></div>
+</div>
+<progress id="bar" max="100" value="0"></progress><div class="progress" id="status">尚未開始掃描</div>
+<div class="gridbox"><table><thead><tr><th data-sort="symbol" aria-sort="none"><button type="button" class="th-sort" title="點擊排序：幣種">幣種 <span class="sort-arrow" aria-hidden="true">↕</span></button></th><th data-sort="price" aria-sort="none"><button type="button" class="th-sort" title="點擊排序：現價">現價 <span class="sort-arrow" aria-hidden="true">↕</span></button></th><th data-sort="midSlope" aria-sort="none"><button type="button" class="th-sort" title="點擊排序：日中軌斜率">日中軌斜率 <span class="sort-arrow" aria-hidden="true">↕</span></button></th><th data-sort="flatDays" aria-sort="none"><button type="button" class="th-sort" title="點擊排序：平緩天數">平緩天數 <span class="sort-arrow" aria-hidden="true">↕</span></button></th><th data-sort="compression" aria-sort="none"><button type="button" class="th-sort" title="點擊排序：布林壓縮%">布林壓縮% <span class="sort-arrow" aria-hidden="true">↕</span></button></th><th data-sort="maGap" aria-sort="none"><button type="button" class="th-sort" title="點擊排序：MA3與中軌差%">MA3與中軌差% <span class="sort-arrow" aria-hidden="true">↕</span></button></th><th data-sort="priceGap" aria-sort="none"><button type="button" class="th-sort" title="點擊排序：現價與MA3差%">現價與MA3差% <span class="sort-arrow" aria-hidden="true">↕</span></button></th></tr></thead><tbody id="rows"><tr><td colspan="7">點擊「立即掃描全部」</td></tr></tbody></table></div>
+<details><summary>連線紀錄／未取得資料</summary><pre id="diag">尚無紀錄</pre></details>
+<footer>沿用 TradingView PIONEX USDT PERP 清單、原 Worker／R2／Pionex 日 K。日 MA3／BB20 含今日盤中價；中軌斜率沿用原版 5 根日 K 回歸。平緩天數為連續平緩日 K，缺日中斷，≥ 表示歷史長度上限。布林壓縮%＝前120根日K寬度 ≤ 當前寬度的比例（越小越窄，含相等）。* 表示歷史日 K 缺日（可能休市），請核對。盤中訊號會變動；門檻尚未回測。</footer>
+</main>
+<script>
+(()=>{'use strict';
+const TV_URL='https://scanner.tradingview.com/crypto/scan';
+const WORKER='https://white-meadow-16bc.youjianchonglangshou.workers.dev';
+const PUBLIC_R2='https://pub-8840e93658904e0aabc7fbe666af2444.r2.dev';
+const DAY=86400000, Engine=window.SStateMonitorEngine, $=id=>document.getElementById(id);
+const state={cancel:false,running:false,universe:[],done:0,failed:0,live:0,matched:[],messages:[],scanTime:0,found:new Set(),sort:{key:'priority',dir:'asc'}};
+const tpe=ms=>new Date(ms).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
+
+function log(s){state.messages.push(`${tpe(Date.now())} ${s}`);if(state.messages.length>160)state.messages.shift();$('diag').textContent=state.messages.join('\n');}
+function status(s){$('status').textContent=s;}
+function progress(){ $('done').textContent=state.done;$('matched').textContent=visibleRows().length;$('failed').textContent=state.failed;$('live').textContent=state.live;$('bar').max=Math.max(1,state.universe.length);$('bar').value=state.done; }
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function json(url,options={},timeout=11000){const ctrl=new AbortController(),id=setTimeout(()=>ctrl.abort(),timeout);try{const r=await fetch(url,{...options,cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(id);}}
+const cols=['name','description','exchange','close','open','high','low'];
+async function listMarket(){const found=new Map();let start=0,total=Infinity;const pageSize=400;while(start<total&&!state.cancel){
+ const body={filter:[{left:'exchange',operation:'equal',right:'PIONEX'}],options:{lang:'en'},columns:cols,range:[start,start+pageSize-1]};
+ const r=await json(TV_URL,{method:'POST',mode:'cors',headers:{Accept:'application/json','Content-Type':'text/plain'},body:JSON.stringify(body)},24000);
+ if(!Array.isArray(r.data))throw Error('TradingView Scanner 沒有回傳 data');
+ const n=Number(r.totalCount);if(Number.isFinite(n))total=n;else total=start+r.data.length;
+ for(const row of r.data){const ticker=String(row.s||'').toUpperCase();if(!ticker.startsWith('PIONEX:')||!ticker.endsWith('USDT.P'))continue;
+   const base=ticker.slice(7,-6);if(!/^[A-Z0-9]{1,30}$/.test(base))continue;
+   const values=row.d||[];const q={close:Number(values[3]),open:Number(values[4]),high:Number(values[5]),low:Number(values[6])};
+   const valid=[q.close,q.open,q.high,q.low].every(x=>Number.isFinite(x)&&x>0)&&q.high>=Math.max(q.close,q.open)&&q.low<=Math.min(q.close,q.open);
+   found.set(ticker,{base,ticker,symbol:(base==='CL'?'WTI':base)+'_USDT_PERP',quote:valid?q:null});
+ }
+ start+=r.data.length;status(`正在取得 PIONEX 清單：${start}/${total}，USDT PERP ${found.size} 檔`);if(!r.data.length)break;
+ }
+ return [...found.values()].sort((a,b)=>(Number(b.base==='TAO'||b.base==='BARD')-Number(a.base==='TAO'||a.base==='BARD'))||a.base.localeCompare(b.base));
+}
+function usable(bars){const day=Math.floor(state.scanTime/DAY)*DAY;const dates=new Set(bars.filter(b=>b.time%DAY===0&&b.time<=day).map(b=>b.time));return dates.size+(dates.has(day)?0:1)>=140 && (dates.has(day)||dates.has(day-DAY));}
+function normBars(raw){if(!Array.isArray(raw))return [];try{return Engine.normalizeKlines(raw);}catch(e){return [];}}
+// Exactly monitor.js warmSymbol: same Worker endpoint, same normalized 1D series, same SStateMonitorEngine.
+async function warm(item){const path=`/api/monitor/klines?symbol=${encodeURIComponent(item.symbol)}&interval=1D&limit=180`;
+ let attempts=[];
+ try{const j=await json(WORKER+path,{},10500);const bars=normBars(j?.klines||j?.data?.klines||[]);if(usable(bars))return {bars,source:j.source||'PIONEX_WORKER',at:j.fetched_at||'',error:j.refresh_error||''};attempts.push('Worker 日K '+bars.length);}catch(e){attempts.push('Worker '+e.message);}
+ if(state.cancel)return null;
+ // Same Worker R2 historical cache key; public endpoint is only a fallback, never a different exchange.
+ try{const u=PUBLIC_R2+`/pionex/cache/monitor_klines/1D/${encodeURIComponent(item.symbol)}.json`;const j=await json(u,{},7000);const bars=normBars(j?.klines||j?.data?.klines||[]);if(usable(bars))return {bars,source:'PIONEX_R2_DIRECT',at:j.fetched_at||''};attempts.push('R2 日K '+bars.length);}catch(e){attempts.push('R2 '+e.message);}
+ if(state.cancel)return null;
+ // Existing monitor historical path ultimately reads the same Pionex official public Kline API.
+ try{const u=new URL('https://api.pionex.com/api/v1/market/klines');u.searchParams.set('symbol',item.symbol);u.searchParams.set('interval','1D');u.searchParams.set('limit','180');const j=await json(u,{},8500);const bars=normBars(j?.data?.klines||[]);if(usable(bars))return {bars,source:'PIONEX_REST'};attempts.push('Pionex 日K '+bars.length);}catch(e){attempts.push('Pionex '+e.message);}
+ log(`${item.base} 日K未取得：${attempts.join(' / ')}`);return null;
+}
+function calc(item,payload){state.done++;
+ if(!payload){state.failed++;progress();return;}
+ try{const result=window.PionexDailyMA3.calculate(payload.bars,item.quote,state.scanTime,Engine);state.live++;
+ if(result.gap)log(`${item.base} 日 K 非每日齊全（可能休市），請核對`);
+ state.matched.push({...item,...result,source:payload.source});render();
+ }catch(e){state.failed++;log(`${item.base} 日線計算：${e.message}`);}progress();}
+function fmtPrice(x){const n=Number(x);if(!Number.isFinite(n))return '—';if(n>=100)return n.toLocaleString('en-US',{maximumFractionDigits:2});if(n>=1)return n.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');if(n>=.01)return n.toFixed(5).replace(/0+$/,'').replace(/\.$/,'');return n.toFixed(10).replace(/0+$/,'').replace(/\.$/,'');}
+function fmtPct(x){return Number.isFinite(x)?(x>0?'+':'')+x.toFixed(2)+'%':'—';}
+const midText={rising:'↑ 上斜',flat:'→ 平緩',flattening:'↘ 下降走平中',falling:'↓ 下斜'};
+const midClass={rising:'up',flat:'flat',flattening:'turn',falling:'down'};
+const numericKeys=new Set(['price','midSlope','flatDays','compression','maGap','priceGap']);
+function visibleRows(){return state.matched.filter(x=>$('allStates').checked||x.midState==='flat');}
+function sortedMatches(){
+ const {key,dir}=state.sort,sign=dir==='desc'?-1:1;
+ const rows=visibleRows();
+ if(key==='priority')return rows.sort(window.PionexDailyMA3.priorityCompare);
+ return rows.sort((a,b)=>{const cmp=key==='symbol'?a.base.localeCompare(b.base,'zh-Hant',{numeric:true}):a[key]-b[key];return cmp?cmp*sign:a.base.localeCompare(b.base,'zh-Hant',{numeric:true});});
+}
+function updateSortHeaders(){
+ document.querySelectorAll('th[data-sort]').forEach(th=>{
+  const active=th.dataset.sort===state.sort.key;
+  th.setAttribute('aria-sort',active?(state.sort.dir==='asc'?'ascending':'descending'):'none');
+  th.querySelector('.sort-arrow').textContent=active?(state.sort.dir==='asc'?'▲':'▼'):'↕';
+  th.querySelector('button').title=active?`目前${state.sort.dir==='asc'?'升冪':'降冪'}，點擊反向排序`:'點擊依此欄位排序';
+ });
+}
+function setSort(key){
+ const dir=state.sort.key===key?(state.sort.dir==='asc'?'desc':'asc'):(key==='compression'?'asc':numericKeys.has(key)?'desc':'asc');
+ state.sort={key,dir};updateSortHeaders();render();
+}
+function render(){const arr=sortedMatches();
+ const root=$('rows');root.replaceChildren();if(!arr.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='目前沒有符合篩選的標的（可勾選顯示非平緩標的；資料不足不計入）';tr.append(td);root.append(tr);$('csv').disabled=true;return;}
+ for(const a of arr){const tr=document.createElement('tr');
+  const node=(v,cls='')=>{const td=document.createElement('td');if(cls)td.className=cls;td.textContent=v;tr.append(td);return td;};
+  const td=document.createElement('td');const link=document.createElement('a');link.textContent=a.base;link.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(a.ticker)+'&interval=D';link.target='_blank';link.rel='noopener noreferrer';link.title=`${a.source}｜${a.gap?'日 K 非每日齊全，請核對':'歷史日 K 完整'}`;td.append(link);if(a.gap){const warn=document.createElement('span');warn.className='warning';warn.textContent=' *';warn.title=link.title;td.append(warn);}tr.append(td);
+  node(fmtPrice(a.price),'cyan');
+  const m=node(`${midText[a.midState]} ${fmtPct(a.midSlope)}`,midClass[a.midState]);m.title=`日 BB20 中軌：${fmtPrice(a.mid)}；原版5根日K回歸斜率 %/日`;
+  node(`${a.flatCapped?'≥':''}${a.flatDays} 天`,a.flatDays?'flat':'muted');
+  const level=a.compression<=20?'up':a.compression<=40?'lime':a.compression<=60?'flat':a.compression<=80?'turn':'down';
+  const cp=node(a.compression.toFixed(1)+'%',level);cp.title=`當前布林帶寬度 ${a.currentWidth.toFixed(2)}%；與前120根日K比較`;
+  const bar=document.createElement('div');bar.className='compression-track';const fill=document.createElement('div');fill.className='compression-fill';fill.style.width=a.compression+'%';bar.append(fill);cp.append(bar);
+  const mg=node(fmtPct(a.maGap),a.maGap>0?'up':a.maGap<0?'down':'flat');mg.title=`MA3 ${fmtPrice(a.ma3)} / 中軌 ${fmtPrice(a.mid)}${a.crossUp?'｜今日盤中金叉':''}`;
+  const pg=node(fmtPct(a.priceGap),a.priceGap>0?'up':a.priceGap<0?'down':'flat');pg.title=`現價 ${fmtPrice(a.price)} / MA3 ${fmtPrice(a.ma3)}`;
+  root.append(tr);
+ }
+ $('csv').disabled=false;
+}
+async function pooled(items,n,fn){let next=0;await Promise.all(Array.from({length:n},async(_,i)=>{if(i)await pause(i*60);while(!state.cancel){const k=next++;if(k>=items.length)break;await fn(items[k],k);if(next<items.length)await pause(180);}}));}
+async function run(){if(state.running)return;state.running=true;state.cancel=false;state.done=0;state.failed=0;state.live=0;state.matched=[];state.universe=[];state.messages=[];state.scanTime=Date.now();$('stamp').textContent='開始 '+tpe(state.scanTime);$('total').textContent='—';$('diag').textContent='尚無紀錄';$('rows').innerHTML='<tr><td colspan="7">正在取得 TradingView PIONEX 全市場資料…</td></tr>';$('run').disabled=true;$('stop').disabled=false;$('csv').disabled=true;progress();
+ try{if(!Engine?.rollingBollinger||!Engine.normalizeKlines||!window.PionexDailyMA3?.calculate)throw Error('日線計算引擎未能載入');
+  status('正在以 exchange=PIONEX 取得所有合約及盤中行情');state.universe=await listMarket();$('total').textContent=state.universe.length;
+  if(state.cancel){status(`已停止：${state.done}/${state.universe.length}`);return;}
+  if(!state.universe.length)throw Error('TradingView 未回傳 PIONEX USDT 永續合約');
+  const quotes=state.universe.filter(x=>x.quote).length;status(`PIONEX 合約 ${state.universe.length}；Scanner 有效盤中 OHLC ${quotes}；依 monitor.js 暖機中…`);
+  await pooled(state.universe,4,async(item)=>{const warmed=await warm(item);if(state.cancel)return;calc(item,warmed);status(`已分析 ${state.done}/${state.universe.length}｜符合篩選 ${visibleRows().length}｜套用Scanner ${state.live}｜資料不足 ${state.failed}`);});
+  render();status(state.cancel?`已停止：${state.done}/${state.universe.length}`:`掃描完成：${state.done}/${state.universe.length}｜符合篩選 ${visibleRows().length}｜套用Scanner ${state.live}｜資料不足 ${state.failed}`);
+ }catch(e){status('掃描未完成：'+e.message);log(e.stack||e.message);}
+ finally{state.running=false;$('run').disabled=false;$('stop').disabled=true;progress();}
+}
+document.querySelectorAll('th[data-sort]').forEach(th=>th.querySelector('button').addEventListener('click',()=>setSort(th.dataset.sort)));
+updateSortHeaders();
+$('resetSort').addEventListener('click',()=>{state.sort={key:'priority',dir:'asc'};updateSortHeaders();if(state.done)render();});
+$('allStates').addEventListener('change',()=>{if(state.done)render();progress();});
+$('run').addEventListener('click',run);$('stop').addEventListener('click',()=>{state.cancel=true;status('正在停止…');});
+$('csv').addEventListener('click',()=>{if(!visibleRows().length)return;const fields=[['幣種','現價','日中軌斜率狀態','日中軌斜率%','平緩天數','平緩天數達歷史上限','布林壓縮%','MA3與中軌差%','現價與MA3差%','日中軌','日MA3','布林帶實際寬度%','K線來源','日K非每日齊全'],...sortedMatches().map(x=>[x.base,x.price,midText[x.midState],x.midSlope,x.flatDays,x.flatCapped?'是':'否',x.compression,x.maGap,x.priceGap,x.mid,x.ma3,x.currentWidth,x.source,x.gap?'是':'否'])];const csv='\ufeff'+fields.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='PIONEX_DailyMA3_'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);});
+})();
+</script>
+</body></html>

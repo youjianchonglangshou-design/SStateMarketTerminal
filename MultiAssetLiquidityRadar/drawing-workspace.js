@@ -412,8 +412,9 @@ document.addEventListener('keydown',ev=>{const isUndo=ev.key.toLowerCase()==='z'
 });
 async function listRemote(){let result=[];try{const data=await request(API+'?list=1');result=Array.isArray(data.items)?data.items:[];}catch(e){console.warn('[Drawing manager remote]',e.message);}
  const known=new Map(result.map(r=>[r.symbol,r]));for(const d of documents.values())if(d.drawings.length||d.haSelection)known.set(d.symbol,{symbol:d.symbol,count:d.drawings.length+(d.haSelection?1:0),updatedAt:d.updatedAt,local:true});
+ for(const item of root.RadarTradingChartKit?.localItems?.()||[]){const prior=known.get(item.symbol);if(prior)prior.count+=item.count;else known.set(item.symbol,item);}
  return [...known.values()].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));}
-async function clearSymbol(symbol){const d=snapshot(symbol);mutate(symbol,d=>{for(const x of d.drawings)d.tombstones[x.id]=Date.now();d.drawings=[];d.haSelection=null;});return push(d.symbol);}
+async function clearSymbol(symbol){root.RadarTradingChartKit?.clearLocal?.(symbol);const d=snapshot(symbol);mutate(symbol,d=>{for(const x of d.drawings)d.tombstones[x.id]=Date.now();d.drawings=[];d.haSelection=null;});return push(d.symbol);}
 window.addEventListener('online',()=>{for(const d of documents.values())if(d.syncError||d.dirty)void load(d.symbol,true);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const d of documents.values())if(d.syncError||d.dirty)void load(d.symbol,true);});
 root.DrawingWorkspace={CFG,attach,render,snapshot,subscribe,add,change,remove,undo,setPrefs,setHa,calcPosition,listRemote,clearSymbol,symbolKey,money,snap,merge};

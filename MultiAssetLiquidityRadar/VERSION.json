@@ -1,22 +1,29 @@
 {
-  "version": "2.1.40",
-  "releaseDate": "2026-11-28",
-  "baseVersion": "2.1.39",
-  "title": "Independent PIONEX Daily MA3 Flat-Midline Scanner",
+  "version": "2.1.41-rc.1",
+  "releaseDate": "2026-12-04",
+  "baseVersion": "2.1.40",
+  "title": "TradingChartKit v1.5.0-rc.1 Integration",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Add independent daily MA3 flat-midline scanner using original TradingView PIONEX USDT PERP universe and Worker/R2/Pionex daily history.",
-    "Reuse original BB20 and 5-day midline regime. Default flat-only display; optional all regimes; preserve positive and negative gaps.",
-    "Seven sortable columns; default flat days descending then 120-observation BB width percentile ascending.",
-    "Consecutive flat days stop at missing dates; historical cap marked; require 140 valid daily observations including current day.",
-    "Live Scanner daily quote updates current day only; CSV, daily chart links, stop/restart; keep existing weekly and double-yellow scanners unchanged.",
-    "Chromium fixture tests and existing MCP regression pass; live external endpoints not verified in this environment."
+    "Replace floating chart rendering and drawing interaction with the supplied TradingChartKit compiled engine.",
+    "Reuse original daily/weekly BB, HA, MA3 calculations, existing data feed, liquidation bounds and semantic header capsules.",
+    "Move 4H/1D/1W and K-line/line switches beside OHLC, retain independent draggable toolbar.",
+    "Legacy R2 drawing schema unchanged; horizontal line, brush and text use local storage pending cross-device schema support.",
+    "Chromium fixture validation; real network/deployment not verified."
   ],
   "modifiedFiles": [
-    "MultiAssetLiquidityRadar/PIONEX_DailyMA3_Scanner.html",
-    "MultiAssetLiquidityRadar/daily-ma3-engine.js",
+    "MultiAssetLiquidityRadar/index.html",
+    "MultiAssetLiquidityRadar/style.css",
+    "MultiAssetLiquidityRadar/chart4h.js",
+    "MultiAssetLiquidityRadar/workspace.js",
+    "MultiAssetLiquidityRadar/drawing-workspace.js",
+    "MultiAssetLiquidityRadar/trading-chart-kit.js",
     "MultiAssetLiquidityRadar/VERSION.json",
-    "MultiAssetLiquidityRadar/index.html"
+    "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.41-rc.1.txt",
+    "MultiAssetLiquidityRadar/vendor/engine.js",
+    "MultiAssetLiquidityRadar/vendor/LICENSES.txt",
+    "MultiAssetLiquidityRadar/vendor/engine-source.zip"
   ],
-  "deploy": "GitHub Pages only; no Worker changes."
+  "deploy": "GitHub Pages static files only; no Worker or build changes."
 }

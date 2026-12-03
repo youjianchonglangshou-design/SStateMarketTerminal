@@ -90,11 +90,10 @@
    if(showMA3){const values=ma3(days);days.forEach((d,i)=>maByDay.set(dayOf(d.t),values[i]));}
    return all.map(b=>({...b,bb:bbByDay.get(dayOf(b.t))||null,ha:ha.get(dayOf(b.t))||null,ma3:maByDay.get(dayOf(b.t))??null}));
  }
- function render(target,{bars=[],daily=[],weekly=[],price=null,upper=null,lower=null,updatedAt=Date.now(),priceScale=1,onPriceScaleChange=null,onPriceScaleCommit=null,selectedTimestamp=null,onSelectionChange=null,timeframe='4H',displayMode='candles',viewCount=84,viewOffset=0,pricePan=0,priceView=null,showBB=true,showHA=true,showMA3=false}={}){
-   if(!target)return;
+ function prepare({bars=[],daily=[],weekly=[],price=null,updatedAt=Date.now(),timeframe='4H',showMA3=false}={}){
    const tf=timeframe==='1W'?'1W':timeframe==='1D'?'1D':'4H';
    const source=tf==='1W'?normalized(weekly):tf==='1D'?normalized(projectDaily(daily,bars,price,updatedAt)):normalized(bars);
-   if(source.length<21){target.innerHTML='<div class="radar-chart-wait">等待 '+tf+' K 線資料…</div>';target.__liqProjection=null;return;}
+   if(source.length<21)return [];
    let complete;
    if(tf==='1D'||tf==='1W'){
      // Weekly BB(20,2) and Heikin-Ashi are computed from actual aggregated
@@ -102,6 +101,13 @@
      const ha=dailyHA(source),bb=bollinger(source),ma=showMA3?ma3(source):[];
      complete=source.map((r,i)=>({...r,ha:ha.get(dayOf(r.t)),bb:bb[i],ma3:ma[i]??null}));
    }else complete=series(bars,daily,price,updatedAt,showMA3);
+   return complete;
+ }
+ function render(target,{bars=[],daily=[],weekly=[],price=null,upper=null,lower=null,updatedAt=Date.now(),priceScale=1,onPriceScaleChange=null,onPriceScaleCommit=null,selectedTimestamp=null,onSelectionChange=null,timeframe='4H',displayMode='candles',viewCount=84,viewOffset=0,pricePan=0,priceView=null,showBB=true,showHA=true,showMA3=false}={}){
+   if(!target)return;
+   const tf=timeframe==='1W'?'1W':timeframe==='1D'?'1D':'4H';
+   const complete=prepare({bars,daily,weekly,price,updatedAt,timeframe,showMA3});
+   if(!complete.length){target.innerHTML='<div class="radar-chart-wait">等待 '+tf+' K 線資料…</div>';target.__liqProjection=null;return;}
    const n=clamp(Math.round(Number(viewCount)||84),21,270); // Both 1D and 4H can show up to 270 bars.
    // Negative offset represents empty FUTURE space to the right of the latest candle.
    // Keep the slot width fixed at viewCount even at a history/future boundary.
@@ -590,6 +596,6 @@
  function endPan(target){
    const state=interactions.get(target);if(state)state.panFrozen=false;
  }
- root.LiqRadar4H={render,beginPan,previewPan,endPan,syncLivePrice,series,projectDaily,dailyHA,bollinger,dayOf,money,clearSelection,
+ root.LiqRadar4H={prepare,render,beginPan,previewPan,endPan,syncLivePrice,series,projectDaily,dailyHA,bollinger,dayOf,money,clearSelection,
   selectHaAt(target,ev){return Boolean(interactions.get(target)?.selectAt?.(ev));}};
 })(window);

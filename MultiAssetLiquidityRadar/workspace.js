@@ -131,7 +131,7 @@
    }
    w.source.textContent=d.source+' · '+w.timeframe+' '+count+'根'+(hist?.phase==='loading'?' · 補載中':hist?.phase==='error'?' · 補載失敗':hist?.phase==='exhausted'?' · 歷史盡頭':'');
    w.source.title=hist?.message||'拖曳或滾輪瀏覽歷史，接近最早 K 線時自動補載';
-   if(window.LiqRadar4H)window.LiqRadar4H.render(w.plot,{
+   if(window.RadarTradingChartKit)w.dwController.render({
      ...d.chart,weekly:week||[],priceScale:w.priceScale,pricePan:w.pricePan,priceView:w.priceView,
      timeframe:w.timeframe,displayMode:w.displayMode,viewCount:w.viewCount,viewOffset:w.viewOffset,
      showBB:prefs.showBollinger!==false,showHA:prefs.showHaSteps!==false,showMA3:w.showMA3,
@@ -149,7 +149,7 @@
      onSelectionChange:t=>{drawing?.setHa(w.symbol,t);w.haSelected=t;save();}
    });
    else w.plot.textContent='4H 圖表模組尚未載入';
-   drawing?.render(w);
+   // Drawings are rendered by TradingChartKit.
    w.dirty=false;
    w.renderCount++;
  }
@@ -201,7 +201,7 @@
    // Do not invalidate/rebuild an already visible SVG merely to focus the chart.
    // In particular, pointerdown inside the canvas must not replace the hit target
    // before the matching click event can inspect a yellow/purple HA stair.
-   if(w.minimized||w.dirty||!w.plot.querySelector('svg')){w.dirty=true;schedule(w);}
+   if(w.minimized||w.dirty||!w.plot.querySelector('canvas')){w.dirty=true;schedule(w);}
    window.LIQ_WEEKLY_HISTORY?.focus(w.timeframe==='1W'&&!w.minimized?w.symbol:null);
    save();
  }
@@ -231,7 +231,7 @@
    for(const id of ['dwStop','dwTarget','dwLimitPrice','dwRisk1','dwRisk2','dwUseLimit'])$(id).oninput=update;
    $('dwPositionSave').onclick=()=>{const {local,calc}=update();if(!calc){summary.textContent='請確認進場／止損／目標方向正確';return;}
      local.anchors=[{...obj.anchors[0],price:local.entry},{...obj.anchors[1],price:local.stop}];
-     window.DrawingWorkspace.change(w.symbol,obj.id,local);modal.hidden=true;w.onDrawingChanged?.();};
+     c.updatePosition(obj.id,local);modal.hidden=true;w.onDrawingChanged?.();};
    $('dwPositionCancel').onclick=()=>{modal.hidden=true;};update();
  }
  function create(symbol,{geom=null,toolbarPos=null,locked=false,minimized=false,id=null,quiet=false,priceScale=1,pricePan=0,priceView=null,maximized=false,haSelected=null,behindCrypto=false,timeframe='4H',displayMode='candles',viewCount=84,viewOffset=0,showMA3=false}={}){
@@ -313,22 +313,28 @@
    const mode=document.createElement('select');mode.title='K 線或收盤價折線';mode.setAttribute('aria-label','圖表型態');
    for(const [value,txt] of [['candles','K線'],['line','折線']]){const opt=document.createElement('option');opt.value=value;opt.textContent=txt;mode.append(opt);}mode.value=w.displayMode;
    mode.addEventListener('change',()=>{activate(w);w.displayMode=mode.value;w.dirty=true;schedule(w,0);save();});
-   toolbar.append(period,mode);
+   const strip=document.createElement('div');strip.className='tck-inspection';const ohlc=document.createElement('div');ohlc.className='tck-ohlc';ohlc.textContent='開 — 高 — 低 — 收 —';const switches=document.createElement('div');switches.className='tck-periods';
+   for(const [value,txt] of [['4H','4H'],['1D','1D'],['1W','1W']]){const b=makeButton('tck-period',txt,txt+' 週期',()=>{period.value=value;period.dispatchEvent(new Event('change'));});b.dataset.period=value;switches.append(b);}
+   for(const [value,txt] of [['candles','K線'],['line','折線']]){const b=makeButton('tck-mode',txt,txt+' 圖表',()=>{mode.value=value;mode.dispatchEvent(new Event('change'));});b.dataset.mode=value;switches.append(b);}
+   strip.append(ohlc,switches);el.insertBefore(strip,w.plot);w.tckOHLC=ohlc;w.tckSwitches=switches;const syncSwitches=()=>{switches.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.period===w.timeframe||b.dataset.mode===w.displayMode));};period.addEventListener('change',syncSwitches);mode.addEventListener('change',syncSwitches);syncSwitches();
    let controller;
-   const tools=[['select','↖','瀏覽／移動'],['fib','Fib','對數斐波那契'],['green','▣綠','綠色矩形'],['red','▣紅','紅色矩形'],['yellow','▣黃','黃色矩形'],['long','多','做多部位'],['short','空','做空部位']];
-   const toolButtons=new Map(),orderDefaults={long:false,short:false};
+   const tools=[['horizontal','─','水平線'],['brush','✎','畫筆'],['rectangle','□','矩形'],['fib','Fib','對數斐波那契'],['position','RR','多空部位（先拉目標）'],['text','T','文字']];
+   const toolButtons=new Map(),orderDefaults={long:true,short:true};
    const selectTool=key=>{controller?.setTool(key);for(const [name,btn] of toolButtons)btn.classList.toggle('active',key===name);};
    for(const [key,txt,titleTxt] of tools){const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=titleTxt+'｜CTRL 吸附 OHLC';b.dataset.tool=key;b.className=key==='select'?'active':'';
      b.addEventListener('click',ev=>{ev.stopPropagation();activate(w);selectTool(key);});toolbar.append(b);toolButtons.set(key,b);
-     if(key==='long'||key==='short'){
-       const wrap=document.createElement('label');wrap.className='dw-order-default';wrap.title=(key==='long'?'做多':'做空')+'預設掛單（建立下一張部位時生效）';
-       const cb=document.createElement('input');cb.type='checkbox';cb.dataset.orderDefault=key;cb.addEventListener('change',()=>{orderDefaults[key]=cb.checked;});
+     if(key==='position'){
+       const wrap=document.createElement('label');wrap.className='dw-order-default';wrap.title='新部位預設掛單';
+       const cb=document.createElement('input');cb.type='checkbox';cb.dataset.orderDefault=key;cb.checked=true;cb.addEventListener('change',()=>{orderDefaults.long=orderDefaults.short=cb.checked;});
        wrap.append(cb,document.createTextNode('掛'));toolbar.append(wrap);
      }
    }
    const settings=document.createElement('button');settings.textContent='⚙ 部位';settings.title='編輯目前選取的多單／空單';settings.addEventListener('click',()=>{activate(w);editPosition(w);});toolbar.append(settings);
+   const textEdit=makeButton('tck-text-edit','文字設定','編輯選取文字',()=>controller?.editText());toolbar.append(textEdit);w.tckTextEdit=textEdit;textEdit.hidden=true;
+   const clear=makeButton('tck-clear','清除','清除本幣繪圖',()=>{if(confirm('清除本幣全部繪圖？'))controller?.clear();});toolbar.append(clear);
+   for(const [key,type] of [['horizontal','HorizontalLine'],['rectangle','Rectangle']]){const b=makeButton('tck-color','■',key==='horizontal'?'水平線顏色':'矩形顏色',()=>controller?.palette(b,type));b.dataset.colorFor=type;toolButtons.get(key).after(b);}
    const magnet=document.createElement('span');magnet.className='dw-magnet-indicator';magnet.textContent='🧲';magnet.title='按住 CTRL 磁鐵吸附 OHLC';toolbar.insertBefore(magnet,toolButtons.get('fib'));
-   const note=document.createElement('span');note.className='dw-tools-hint';note.textContent='左鍵平移 · 滾輪縮放 · CTRL 磁鐵';toolbar.append(note);
+   const note=document.createElement('span');note.className='dw-tools-hint';note.textContent='CTRL 吸附 · 右鍵取消';toolbar.append(note);
    el.append(toolbar);w.applyToolbarPos=setToolbarPos;setToolbarPos();
    // Selected position only: reusing the unchanged DrawingWorkspace formula.
    // This updater is used on selection, mouse drag, edited settings and live
@@ -352,51 +358,7 @@
      nominalBox.hidden=false;
    };
    w.onDrawingChanged=()=>{updatePosition();w.dirty=true;schedule(w,0);};
-   controller=window.DrawingWorkspace?.attach(w,{livePrice:()=>window.LIQ_CHART_API?.getData(w.symbol)?.chart?.price,
-     refreshHeader:updatePosition,setTool:selectTool,setMagnet:on=>{const b=toolButtons.get('select');if(b)b.textContent=on?'🧲':'↖';},
-     getDefaultLimit:key=>orderDefaults[key],getDefaultRisk:()=>({...riskDefaults}),
-     getOffset:()=>w.viewOffset,getCount:()=>w.viewCount,getTimeframe:()=>w.timeframe,getPricePan:()=>w.pricePan,
-     setPricePan:n=>{if(Number.isFinite(n)&&n!==w.pricePan){w.pricePan=n;w.dirty=true;schedule(w,0);}},
-     commitView:()=>save(),
-     setOffset:n=>{if(n!==w.viewOffset){w.viewOffset=n;w.dirty=true;schedule(w,0);}},
-     beginPan:proj=>{
-       if(w.timer){clearTimeout(w.timer);w.timer=0;}
-       w.isPanning=true;
-       w.priceView={hi:proj.hi,lo:proj.lo};
-       window.LiqRadar4H?.beginPan(w.plot);
-     },
-     previewPan:(drag,dx,dy)=>{
-       const proj=drag.proj;
-       const next=clamp(drag.startOffset+dx/Math.max(1,proj.stride),-Math.floor(proj.viewCount*.5),Math.max(0,proj.total-proj.viewCount));
-       w.viewOffset=next;
-       // A single drag can start prefetch before pointerup. In-flight requests
-       // are deduplicated by loadExtraHistory; no additional initial fetch.
-       if(next>=Math.max(0,proj.total-proj.viewCount-20))maybeHistory(w,true);
-       const span=proj.hi-proj.lo,move=dy/Math.max(20,proj.ph)*span;
-       w.priceView={hi:proj.hi+move,lo:proj.lo+move};
-       w.previewDx=(next-drag.startOffset)*proj.stride;
-       w.previewDy=dy;
-       if(!w.panRaf)w.panRaf=requestAnimationFrame(()=>{
-         w.panRaf=0;
-         const scale=w.plot.getBoundingClientRect().width/(proj.W||1);
-         const scaleY=w.plot.getBoundingClientRect().height/(proj.H||1);
-         window.LiqRadar4H?.previewPan(w.plot,w.previewDx*scale,w.previewDy*scaleY);
-       });
-     },
-     endPan:(drag,dx,dy)=>{
-       const proj=drag.proj;
-       w.viewOffset=clamp(drag.startOffset+dx/Math.max(1,proj.stride),-Math.floor(proj.viewCount*.5),Math.max(0,proj.total-proj.viewCount));
-       const move=dy/Math.max(20,proj.ph)*(proj.hi-proj.lo);
-       w.priceView={hi:proj.hi+move,lo:proj.lo+move};
-       if(w.panRaf){cancelAnimationFrame(w.panRaf);w.panRaf=0;}
-       window.LiqRadar4H?.endPan(w.plot);
-       w.isPanning=false;w.dirty=true;
-       render(w,true);save();
-       maybeHistory(w);
-     },
-     setView:(count,offset)=>{w.viewCount=count;w.viewOffset=offset;w.dirty=true;schedule(w,0);save();maybeHistory(w);},
-     moreHistory:()=>w.timeframe==='1W'?window.LIQ_WEEKLY_HISTORY?.loadOlder(w.symbol):window.LIQ_CHART_API?.loadExtraHistory?.(w.symbol,w.timeframe)
-   });
+   controller=window.RadarTradingChartKit.attach(w,{refreshHeader:updatePosition,setTool:selectTool,setMagnet:on=>w.el.classList.toggle('dw-magnet-on',on),getDefaultLimit:key=>orderDefaults[key],getDefaultRisk:()=>({...riskDefaults}),onView:()=>{save();maybeHistory(w);},onResume:()=>{w.dirty=true;schedule(w,0);}});
    w.onDrawingChangedPrice=updatePosition;
    w.dwController=controller;w.dwPeriod=period;w.dwMode=mode;w.dwToolButtons=toolButtons;
    updatePosition();
@@ -424,7 +386,7 @@
      const width=Math.round(size.width),height=Math.round(size.height);
      if(width!==ow||height!==oh){ow=width;oh=height;w.applyToolbarPos?.();w.dirty=true;schedule(w,85);}
    });w.observer.observe(w.plot);}
-   if(minimized){el.hidden=true;w.plot.replaceChildren();}else if(!quiet)activate(w);
+   if(minimized){el.hidden=true;w.dwController?.unmount();w.plot.replaceChildren();}else if(!quiet)activate(w);
    updateTabs();if(!quiet)save();return w;
  }
  function close(w){
@@ -439,7 +401,7 @@
    if(!w||w.minimized)return;
    w.minimized=true;w.el.hidden=true;w.dirty=true;
    // Release large SVG subtree while keeping all historical price/indicator records intact.
-   w.plot.replaceChildren();
+   w.dwController?.unmount();w.plot.replaceChildren();
    if(activeId===w.id){activeId=null;const next=[...windows].reverse().find(x=>!x.minimized);if(next)activate(next);}
    updateTabs();save();
  }
@@ -471,7 +433,7 @@
    const d=api.getPrice?.(symbol);if(!d)continue;
    w.price.textContent=d.priceText;
    if(w.minimized||document.hidden)continue;
-   if(!window.LiqRadar4H?.syncLivePrice?.(w.plot,d.price,d.upper,d.lower)){
+   if(!w.dwController?.syncLivePrice(d.price,d.upper,d.lower)){
      // Projection/price badge is not ready: fall back to the usual render.
      w.dirty=true;schedule(w,90);
    }

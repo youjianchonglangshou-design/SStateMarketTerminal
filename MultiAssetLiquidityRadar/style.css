@@ -1203,3 +1203,8 @@ body.radar-workspace{font-size:12px;background:#061523}
 }
 
 .tck-ha-guide{position:absolute;height:0;border-top:1px dashed currentColor;pointer-events:none}.tck-ha-dot{position:absolute;width:8px;height:8px;left:-4px;top:-4px;border-radius:50%;background:currentColor}
+
+/* v2.1.42: idle pointer, original live-price beacon on the new chart overlay. */
+.radar-workspace .floating-chart .radar-area-4h:has(.tck-canvas){cursor:default}
+.radar-workspace .floating-chart.dw-magnet-on .radar-area-4h:has(.tck-canvas){cursor:crosshair}
+.radar-workspace .floating-chart .radar-area-4h .tck-live-beacon{position:absolute;width:28px;height:28px;pointer-events:none;overflow:visible;z-index:2}

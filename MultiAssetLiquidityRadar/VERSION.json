@@ -1,29 +1,23 @@
 {
-  "version": "2.1.41-rc.1",
+  "version": "2.1.42-rc.1",
   "releaseDate": "2026-12-04",
-  "baseVersion": "2.1.40",
-  "title": "TradingChartKit v1.5.0-rc.1 Integration",
+  "baseVersion": "2.1.41-rc.1",
+  "title": "TradingChartKit drawing selection, axis colors and live beacon",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Replace floating chart rendering and drawing interaction with the supplied TradingChartKit compiled engine.",
-    "Reuse original daily/weekly BB, HA, MA3 calculations, existing data feed, liquidation bounds and semantic header capsules.",
-    "Move 4H/1D/1W and K-line/line switches beside OHLC, retain independent draggable toolbar.",
-    "Legacy R2 drawing schema unchanged; horizontal line, brush and text use local storage pending cross-device schema support.",
+    "Fix R2 remapping selection lifecycle; single selection and blank-click deselect.",
+    "Drawing price labels appear only during selection/creation/editing, matching configured line/border color. Preserve separate RR colors and no price labels on Text.",
+    "Restore original live-price beacon: 17px left of price axis, 6/3px halo/core, 4-second pulse.",
+    "Idle default cursor; retain native drawing hit cursors, CTRL magnet and panning.",
     "Chromium fixture validation; real network/deployment not verified."
   ],
   "modifiedFiles": [
     "MultiAssetLiquidityRadar/index.html",
     "MultiAssetLiquidityRadar/style.css",
-    "MultiAssetLiquidityRadar/chart4h.js",
-    "MultiAssetLiquidityRadar/workspace.js",
-    "MultiAssetLiquidityRadar/drawing-workspace.js",
     "MultiAssetLiquidityRadar/trading-chart-kit.js",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.41-rc.1.txt",
-    "MultiAssetLiquidityRadar/vendor/engine.js",
-    "MultiAssetLiquidityRadar/vendor/LICENSES.txt",
-    "MultiAssetLiquidityRadar/vendor/engine-source.zip"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.42-rc.1.txt"
   ],
   "deploy": "GitHub Pages static files only; no Worker or build changes."
 }

@@ -1,22 +1,19 @@
 {
-  "version": "2.1.44-rc.1",
-  "baseVersion": "2.1.43-rc.1",
+  "version": "2.1.45-rc.1",
+  "baseVersion": "2.1.44-rc.1",
   "releaseDate": "2026-12-04",
-  "title": "Leftmost toolbar grip and price-scale clearance",
+  "title": "Default new text drawings to left alignment",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Move drag grip before timeframe/type controls without changing remaining tool order.",
-    "Clamp toolbar to the actual right price scale boundary with 8px clearance; update when scale width or pane width changes.",
-    "Preserve manual placement, default top-right docking and horizontal scroll on narrow windows."
+    "New Text drawings default to left text and box alignment. Existing explicit alignment preserved.",
+    "Text editor fallback is left; center/right controls unchanged."
   ],
   "modifiedFiles": [
     "MultiAssetLiquidityRadar/index.html",
-    "MultiAssetLiquidityRadar/style.css",
-    "MultiAssetLiquidityRadar/workspace.js",
     "MultiAssetLiquidityRadar/trading-chart-kit.js",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.44-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.45-rc.1.txt"
   ],
   "deploy": "Static GitHub Pages overwrite; no build/Worker changes."
 }

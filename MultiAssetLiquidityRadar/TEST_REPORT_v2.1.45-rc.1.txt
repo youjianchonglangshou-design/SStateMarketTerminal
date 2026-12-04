@@ -1,0 +1,9 @@
+驗收報告 v2.1.45-rc.1
+基準：v2.1.44-rc.1。僅更動文字建立預設、編輯器缺省值及版本資訊。
+Chromium / Playwright：使用真實原編譯 vendor engine、原 HTML/CSS、workspace 與固定測試 OHLC、模擬 R2。
+PASS：1440×900、1024×768、390×844，實際點擊文字工具及圖表建立文字，確認 text.alignment 與 text.box.alignment.horizontal 皆 left，編輯器靠左按鈕為 active。
+PASS：文字內容、大小 20、置中／靠右切換；第二張文字仍為靠左，原手動靠右文字保持不變。
+PASS：切換 1D／1W／4H，文字及對齊方式維持；無 pageerror。
+PASS：重跑 v2.1.44 工具列測試，三種尺寸、拖曳、價格軸加寬、週期、K線／折線、六種工具選取及右鍵取消。
+PASS：JS 語法、覆蓋檔 CRC、非目標檔案未修改。
+限制：固定行情與模擬 R2，不代表正式網域、即時行情與跨裝置同步實測。未重跑全部非目標雷達功能。

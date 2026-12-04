@@ -1,18 +1,18 @@
 {
-  "version": "2.2.1-rc.1",
-  "baseVersion": "2.2.0-rc.1",
+  "version": "2.2.2-rc.1",
+  "baseVersion": "2.2.1-rc.1",
   "releaseDate": "2026-12-04",
-  "title": "Independent risk anchor drag",
+  "title": "RR toolbar order-mode synchronization",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Preserve entry and target prices when dragging stop, including Ctrl snapping; prevent implicit direction reversal and 3R recalculation."
+    "Read actual toolbar checkbox when arming and finishing RR; synchronize changes into unfinished RR only. Preserve existing per-position order modes and live-price behavior."
   ],
   "modifiedFiles": [
     "MultiAssetLiquidityRadar/trading-chart-kit.js",
     "MultiAssetLiquidityRadar/index.html",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.1-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.2-rc.1.txt"
   ],
-  "deploy": "Overlay static files on v2.2.0-rc.1; existing Worker and R2 unchanged."
+  "deploy": "Overlay static files on v2.2.1-rc.1; existing Worker and R2 unchanged."
 }

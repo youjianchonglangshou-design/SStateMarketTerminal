@@ -1,0 +1,9 @@
+重現：使用原始 v2.2.1 adapter、workspace 與編譯引擎；先勾選掛單、點 RR，再取消工具列掛單，畫完空單後 limitEnabled=true（錯誤）。先取消再點 RR 的測試原本已通過。
+修正：以實際工具列 checkbox 為來源，新建時讀取、繪圖中 change 同步、完成時再次確認。已完成部位不受工具列變更影響。沿用既有 live price 更新與 per-position 模式。未修改 workspace、引擎、CSS、清單與 Worker。
+驗收：Chromium/Playwright，1440×900 原始雷達 DOM、workspace、chart4h、drawing-workspace、vendor engine 與 adapter；固定 OHLC 與模擬 fetch（不是正式行情/R2）。
+PASS 12 組：多/空 × 掛單/現價 × 點 RR 前/點 RR 後/第一點後切換，全部保存正確 mode，RR 約 1.3。
+PASS 混合兩種部位，現價 105→106 時只更新未掛單進場價，止盈與止損不變。
+PASS 重新匯入已存部位保留原模式，個別部位掛單 checkbox 與工具列獨立。
+PASS v2.2.1 多空 CTRL/一般止損拖曳與跨越進場價回歸、止盈獨立拖曳、預設 RR 1.3、右鍵取消；pageerror 0。
+已檢視實際 1440×900 截圖，工具列與部位皆未勾掛單，現價=進場價。沒有版面變更。
+限制：未驗證完整雷達所有互動、正式 GitHub Pages、即時行情及真實 R2 跨裝置同步。遠端電腦未連線。候選版。

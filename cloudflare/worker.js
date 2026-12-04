@@ -3833,7 +3833,7 @@ async function writeRadarWorkspace(env,body){
   const revision=Number(body?.expected_revision);
   if(!Number.isSafeInteger(revision)||revision!==current.revision)throw httpError(409,"workspace revision conflict; reload first");
   const custom=Array.isArray(body?.custom)?body.custom:[];
-  if(custom.length>9||custom.some(x=>typeof x!=="string"||!/^[A-Z0-9]{1,22}$/.test(x)))throw httpError(400,"invalid custom PERP list");
+  if(custom.length>15||custom.some(x=>typeof x!=="string"||!/^[A-Z0-9]{1,22}$/.test(x)))throw httpError(400,"invalid custom PERP list");
   const raw=body?.workspace;
   if(raw!==null&&(!raw||typeof raw!=="object"||Array.isArray(raw)))throw httpError(400,"invalid workspace");
   const windows=raw?.windows||[];
@@ -3851,12 +3851,24 @@ async function writeRadarWorkspace(env,body){
       (selected!==null&&(!Number.isSafeInteger(selected)||selected<0||selected>9999999999999)))throw httpError(400,"invalid chart scale/selection");
     clean.push({id:w.id,symbol:w.symbol,geom:{x:g.x,y:g.y,w:g.w,h:g.h},locked:!!w.locked,
       minimized:!!w.minimized,behindCrypto:!!w.behindCrypto,priceScale:scale,haSelected:selected,
-      timeframe:w.timeframe==='1D'?'1D':'4H',displayMode:w.displayMode==='line'?'line':'candles',
+      timeframe:['4H','1D','1W'].includes(w.timeframe)?w.timeframe:'4H',displayMode:w.displayMode==='line'?'line':'candles',
       viewCount:Math.max(21,Math.min(270,Number(w.viewCount)||84)),
-      viewOffset:Math.max(0,Math.min(300,Number(w.viewOffset)||0))});
+      viewOffset:Math.max(0,Math.min(10000,Number(w.viewOffset)||0)),
+      ...(typeof w.showMA3==='boolean'?{showMA3:w.showMA3}:{}),
+      ...(w.toolbarPos&&[w.toolbarPos.x,w.toolbarPos.y].every(n=>Number.isFinite(n)&&Math.abs(n)<=10000)?{toolbarPos:{x:w.toolbarPos.x,y:w.toolbarPos.y}}:{}),
+      ...(Number.isFinite(w.pricePan)?{pricePan:w.pricePan}:{}),
+      ...(w.priceView&&Number.isFinite(w.priceView.hi)&&Number.isFinite(w.priceView.lo)&&w.priceView.hi>w.priceView.lo?{priceView:{hi:w.priceView.hi,lo:w.priceView.lo}}:{}),
+      maximized:!!w.maximized});
   }
+  // Backward-compatible optional layout; an older client must not erase it.
+  const l=raw?.layout||current.workspace?.layout||{};
+  const layout={};
+  if(l.version===2)layout.version=2;
+  if([1,2,3].includes(l.page))layout.page=l.page;
+  if(typeof l.closed==='boolean')layout.closed=l.closed;
+  for(const k of ['x','y'])if(Number.isFinite(l[k])&&l[k]>=0&&l[k]<=10000)layout[k]=l[k];
   const payload={schema_version:"1.0",revision:current.revision+1,updated_at:new Date().toISOString(),
-    workspace:raw?{activeId:typeof raw.activeId==="string"?raw.activeId:null,windows:clean}:null,custom:[...new Set(custom)]};
+    workspace:raw?{activeId:typeof raw.activeId==="string"?raw.activeId:null,windows:clean,layout}:null,custom:[...new Set(custom)]};
   await env.JSON_BUCKET.put(RADAR_WORKSPACE_KEY,JSON.stringify(payload),{httpMetadata:{contentType:"application/json; charset=utf-8"}});
   return {revision:payload.revision,updated_at:payload.updated_at};
 }

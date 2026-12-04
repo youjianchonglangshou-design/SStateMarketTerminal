@@ -14,7 +14,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const numeric=n=>Number(n),money=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:n>=100?2:Math.abs(n)>=1?4:8}):'—';
 const symbolKey=s=>String(s||'').toUpperCase().replace(/_USDT_PERP$/,'')+'_USDT_PERP';
 function clean(d){return {schemaVersion:1,symbol:d.symbol,revision:Math.max(0,Number(d.revision)||0),updatedAt:d.updatedAt||null,
- preferences:{showBollinger:d.preferences?.showBollinger!==false,showHaSteps:d.preferences?.showHaSteps!==false},
+ preferences:{showBollinger:d.preferences?.showBollinger!==false,showHaSteps:Number(d.preferencesChangedAt)>0&&d.preferences?.showHaSteps===true},
  haSelection:validTime(d.haSelection?.dailyTime)?{dailyTime:d.haSelection.dailyTime}:null,preferencesChangedAt:Number(d.preferencesChangedAt)||0,
  drawings:(Array.isArray(d.drawings)?d.drawings:[]).filter(x=>x&&typeof x.id==='string'&&['fibonacci','rectangle','long-position','short-position'].includes(x.type)).slice(0,200),
  tombstones:d.tombstones&&typeof d.tombstones==='object'?d.tombstones:{}};}

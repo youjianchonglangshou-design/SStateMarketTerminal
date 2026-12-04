@@ -1,0 +1,11 @@
+驗收報告 v2.1.43-rc.1
+基準：使用者上傳 SStateMarketTerminal-main(1).zip，v2.1.42-rc.1。
+測試：Chromium / Playwright；原始 index HTML、CSS、workspace、drawing-workspace、chart4h、vendor engine、adapter；以固定 OHLC 和模擬 Worker 回應注入資料。未啟動真實行情服務。
+PASS: 新建預設 MA3 開 / 平均K 關，開關實際反映於 series visibility。
+PASS: 5 個週期/型態控制皆在單一工具列，實際滑鼠拖曳整列；1440/1024/390 寬度無溢出、無 OHLC 重疊，窄版橫向捲動。
+PASS: 多單左端斜拖只改時間；右端斜拖只改 entry，不改 stop/target 及時間；CTRL 吸附測試收盤價 75.449432 -> 75.4494（最小刻度）。
+PASS: 實際左鍵建立反向空單，初始 RR 1.3，左端只改寬度，右端只改進場價；Delete 刪除。
+PASS: 文字靠左/置中/靠右選取儲存，保留原文字大小顏色編輯及資料結構。
+PASS: 切換 1D/1W/折線/K線/4H，既有繪圖仍存在；六種工具選取後右鍵取消。
+PASS: JS 語法檢查、ZIP CRC、非目標原始檔未改；vendor engine 未改。
+限制：進場價限制在止盈與止損之間，避免 RR 無效；止盈止損不被推動。保留明確存過的指標偏好；舊工具列位置首次使用新預設，之後本機記憶。遠端電腦離線，正式 GitHub Pages、真實 Pionex/R2 及跨關頁記憶尚未實測；未對全部雷達功能進行端到端驗證。

@@ -12,6 +12,7 @@
  const LEGACY='SStateLiquidityRadar.workspace.v1.4';
  // Dedicated LOCAL preference: the existing remote workspace schema strips unknown fields.
  const MA3_KEY='SStateLiquidityRadar.windowMA3.v1';
+ const TOOLBAR_KEY='SStateLiquidityRadar.combinedToolbar.v1';
  const LIMIT=4;
  const windows=[];
  let activeId=null,serial=0,drag=null,noticeTimer=0,resizeTimer=0,layoutVariant=1;
@@ -134,7 +135,7 @@
    if(window.RadarTradingChartKit)w.dwController.render({
      ...d.chart,weekly:week||[],priceScale:w.priceScale,pricePan:w.pricePan,priceView:w.priceView,
      timeframe:w.timeframe,displayMode:w.displayMode,viewCount:w.viewCount,viewOffset:w.viewOffset,
-     showBB:prefs.showBollinger!==false,showHA:prefs.showHaSteps!==false,showMA3:w.showMA3,
+     showBB:prefs.showBollinger!==false,showHA:prefs.showHaSteps===true,showMA3:w.showMA3,
      onPriceScaleChange:(scale,reset=false)=>{
        if(reset){w.priceView=null;w.pricePan=0;}
        else if(w.priceView&&Number.isFinite(w.priceView.hi)){
@@ -234,7 +235,7 @@
      c.updatePosition(obj.id,local);modal.hidden=true;w.onDrawingChanged?.();};
    $('dwPositionCancel').onclick=()=>{modal.hidden=true;};update();
  }
- function create(symbol,{geom=null,toolbarPos=null,locked=false,minimized=false,id=null,quiet=false,priceScale=1,pricePan=0,priceView=null,maximized=false,haSelected=null,behindCrypto=false,timeframe='4H',displayMode='candles',viewCount=84,viewOffset=0,showMA3=false}={}){
+ function create(symbol,{geom=null,toolbarPos=null,locked=false,minimized=false,id=null,quiet=false,priceScale=1,pricePan=0,priceView=null,maximized=false,haSelected=null,behindCrypto=false,timeframe='4H',displayMode='candles',viewCount=84,viewOffset=0,showMA3=true}={}){
    if(windows.length>=LIMIT){announce('最多只能開啟 4 張圖表');return null;}
    if(!api.hasSymbol(symbol))return null;
    const uid=id||'chart-'+(++serial);
@@ -251,6 +252,7 @@
    const w={id:uid,symbol,timeframe:['4H','1D','1W'].includes(timeframe)?timeframe:'4H',displayMode:displayMode==='line'?'line':'candles',viewCount:clamp(Number(viewCount)||84,21,270),viewOffset:Number(viewOffset)||0,pricePan:Number(pricePan)||0,priceView:priceView&&Number.isFinite(priceView.hi)&&Number.isFinite(priceView.lo)&&priceView.hi>priceView.lo?{hi:priceView.hi,lo:priceView.lo}:null,isPanning:false,panRaf:0,maximized:!!maximized,timeframeLabel:timeframe,locked:!!locked,minimized:!!minimized,priceScale:clamp(Number(priceScale)||1,.25,16),haSelected:Number.isFinite(Number(haSelected))&&haSelected!==null?Number(haSelected):null,behindCrypto:!!behindCrypto,toolbarPos:toolbarPos&&Number.isFinite(toolbarPos.x)&&Number.isFinite(toolbarPos.y)?{x:toolbarPos.x,y:toolbarPos.y}:{x:9,y:68},geom:constrain(geom||defaults(windows.length)),el,head,title,price,tab:null,lockButton:null,backButton:null,plot:null,indicator:null,source:null,dirty:true,timer:0,renderCount:0};
    w.timeframeLabel=timeframeSpan;
    w.showMA3=showMA3===true;
+   w.toolbarDocked=!toolbarPos;
    w.lockButton=makeButton('chart-lock',w.locked?'🔒':'🔓','鎖定／解除鎖定圖表',()=>{w.locked=!w.locked;updateTabs();save();});
    w.backButton=makeButton('chart-send-back','⇤','置於左側加密清單後方',()=>sendBack(w));
    w.backButton.setAttribute('aria-pressed',String(w.behindCrypto));
@@ -301,10 +303,10 @@
    // Independent grab bar: dragging this control never pans the chart or moves its window.
    const grip=document.createElement('span');grip.className='dw-toolbar-grip';grip.textContent='⠿';grip.title='按住拖曳整排繪圖工具';grip.setAttribute('role','img');grip.setAttribute('aria-label','拖曳工具列');
    toolbar.append(grip);
-   const setToolbarPos=()=>{const width=el.clientWidth||w.geom.w,height=el.clientHeight||w.geom.h;w.toolbarPos.x=clamp(w.toolbarPos.x,0,Math.max(0,width-Math.min(toolbar.offsetWidth||450,width)));w.toolbarPos.y=clamp(w.toolbarPos.y,32,Math.max(32,height-35));toolbar.style.left=w.toolbarPos.x+'px';toolbar.style.top=w.toolbarPos.y+'px';};
+   const setToolbarPos=()=>{const width=el.clientWidth||w.geom.w,height=el.clientHeight||w.geom.h,tw=Math.min(toolbar.offsetWidth||450,width);if(w.toolbarDocked){const x=Math.max(4,width-tw-9),rowTop=strip.offsetTop||32;w.toolbarPos={x,y:x>=ohlc.offsetWidth+24?rowTop:rowTop+(strip.offsetHeight||30)+3};}w.toolbarPos.x=clamp(w.toolbarPos.x,0,Math.max(0,width-tw));w.toolbarPos.y=clamp(w.toolbarPos.y,32,Math.max(32,height-(toolbar.offsetHeight||35)));toolbar.style.left=w.toolbarPos.x+'px';toolbar.style.top=w.toolbarPos.y+'px';};
    let grab=null;grip.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.preventDefault();ev.stopPropagation();grab={id:ev.pointerId,x:ev.clientX,y:ev.clientY,px:w.toolbarPos.x,py:w.toolbarPos.y};grip.setPointerCapture(ev.pointerId);});
-   grip.addEventListener('pointermove',ev=>{if(!grab||grab.id!==ev.pointerId)return;w.toolbarPos.x=grab.px+ev.clientX-grab.x;w.toolbarPos.y=grab.py+ev.clientY-grab.y;setToolbarPos();});
-   const finishGrip=ev=>{if(!grab||grab.id!==ev.pointerId)return;grab=null;try{grip.releasePointerCapture(ev.pointerId);}catch(_){}save();};
+   grip.addEventListener('pointermove',ev=>{if(!grab||grab.id!==ev.pointerId)return;w.toolbarDocked=false;w.toolbarPos.x=grab.px+ev.clientX-grab.x;w.toolbarPos.y=grab.py+ev.clientY-grab.y;setToolbarPos();});
+   const finishGrip=ev=>{if(!grab||grab.id!==ev.pointerId)return;grab=null;try{grip.releasePointerCapture(ev.pointerId);}catch(_){}if(!w.toolbarDocked){try{localStorage.setItem(TOOLBAR_KEY,JSON.stringify({...storageGet(TOOLBAR_KEY),[w.id]:w.toolbarPos}));}catch(_){}}save();};
    grip.addEventListener('pointerup',finishGrip);grip.addEventListener('pointercancel',finishGrip);
    const period=document.createElement('select');period.title='圖表 K 線週期';period.setAttribute('aria-label','圖表週期');
    for(const [value,txt] of [['4H','4H'],['1D','1D'],['1W','1W']]){const opt=document.createElement('option');opt.value=value;opt.textContent=txt;period.append(opt);}period.value=w.timeframe;
@@ -316,7 +318,7 @@
    const strip=document.createElement('div');strip.className='tck-inspection';const ohlc=document.createElement('div');ohlc.className='tck-ohlc';ohlc.textContent='開 — 高 — 低 — 收 —';const switches=document.createElement('div');switches.className='tck-periods';
    for(const [value,txt] of [['4H','4H'],['1D','1D'],['1W','1W']]){const b=makeButton('tck-period',txt,txt+' 週期',()=>{period.value=value;period.dispatchEvent(new Event('change'));});b.dataset.period=value;switches.append(b);}
    for(const [value,txt] of [['candles','K線'],['line','折線']]){const b=makeButton('tck-mode',txt,txt+' 圖表',()=>{mode.value=value;mode.dispatchEvent(new Event('change'));});b.dataset.mode=value;switches.append(b);}
-   strip.append(ohlc,switches);el.insertBefore(strip,w.plot);w.tckOHLC=ohlc;w.tckSwitches=switches;const syncSwitches=()=>{switches.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.period===w.timeframe||b.dataset.mode===w.displayMode));};period.addEventListener('change',syncSwitches);mode.addEventListener('change',syncSwitches);syncSwitches();
+   strip.append(ohlc);toolbar.insertBefore(switches,grip);el.insertBefore(strip,w.plot);w.tckOHLC=ohlc;w.tckSwitches=switches;const syncSwitches=()=>{switches.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.period===w.timeframe||b.dataset.mode===w.displayMode));};period.addEventListener('change',syncSwitches);mode.addEventListener('change',syncSwitches);syncSwitches();
    let controller;
    const tools=[['horizontal','─','水平線'],['brush','✎','畫筆'],['rectangle','□','矩形'],['fib','Fib','對數斐波那契'],['position','RR','多空部位（先拉目標）'],['text','T','文字']];
    const toolButtons=new Map(),orderDefaults={long:true,short:true};
@@ -330,7 +332,7 @@
      }
    }
    const settings=document.createElement('button');settings.textContent='⚙ 部位';settings.title='編輯目前選取的多單／空單';settings.addEventListener('click',()=>{activate(w);editPosition(w);});toolbar.append(settings);
-   const textEdit=makeButton('tck-text-edit','文字設定','編輯選取文字',()=>controller?.editText());toolbar.append(textEdit);w.tckTextEdit=textEdit;textEdit.hidden=true;
+   const textEdit=makeButton('tck-text-edit','文字設定','編輯選取文字',()=>controller?.editText());toolbar.append(textEdit);w.tckTextEdit=textEdit;textEdit.hidden=true;new MutationObserver(()=>setToolbarPos()).observe(textEdit,{attributes:true,attributeFilter:['hidden']});
    const clear=makeButton('tck-clear','清除','清除本幣繪圖',()=>{if(confirm('清除本幣全部繪圖？'))controller?.clear();});toolbar.append(clear);
    for(const [key,type] of [['horizontal','HorizontalLine'],['rectangle','Rectangle']]){const b=makeButton('tck-color','■',key==='horizontal'?'水平線顏色':'矩形顏色',()=>controller?.palette(b,type));b.dataset.colorFor=type;toolButtons.get(key).after(b);}
    const magnet=document.createElement('span');magnet.className='dw-magnet-indicator';magnet.textContent='🧲';magnet.title='按住 CTRL 磁鐵吸附 OHLC';toolbar.insertBefore(magnet,toolButtons.get('fib'));
@@ -514,7 +516,7 @@
      if(symbol)initial=[{symbol,id:'chart-1',geom:legacy,locked:false,minimized:false}];
    }
    const ma3Prefs=storageGet(MA3_KEY)||{};
-   for(const s of initial)create(s.symbol,{id:s.id,geom:s.geom,toolbarPos:s.toolbarPos,locked:s.locked,minimized:s.minimized,priceScale:s.priceScale,pricePan:s.pricePan,priceView:s.priceView,maximized:s.maximized,haSelected:s.haSelected,behindCrypto:s.behindCrypto,timeframe:s.timeframe,displayMode:s.displayMode,viewCount:s.viewCount,viewOffset:s.viewOffset,showMA3:ma3Prefs[s.id]===true,quiet:true});
+   for(const s of initial)create(s.symbol,{id:s.id,geom:s.geom,toolbarPos:(storageGet(TOOLBAR_KEY)||{})[s.id]||null,locked:s.locked,minimized:s.minimized,priceScale:s.priceScale,pricePan:s.pricePan,priceView:s.priceView,maximized:s.maximized,haSelected:s.haSelected,behindCrypto:s.behindCrypto,timeframe:s.timeframe,displayMode:s.displayMode,viewCount:s.viewCount,viewOffset:s.viewOffset,showMA3:ma3Prefs[s.id]!==false,quiet:true});
    const chosen=byId(stored?.activeId)||[...windows].reverse().find(w=>!w.minimized)||null;
    if(chosen&&!chosen.minimized)activate(chosen);else{activeId=null;sortStack();updateTabs();save();}
    // Deliberately allow zero windows after user closes all; taskbar remains to add one.

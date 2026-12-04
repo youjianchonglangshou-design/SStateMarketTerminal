@@ -1,11 +1,10 @@
-v2.1.42-rc.1
-基準：v2.1.41-rc.1（本次上傳的 SStateMarketTerminal-main (2).zip）
-解壓縮到 SStateMarketTerminal 專案根目錄，保留 MultiAssetLiquidityRadar 路徑。
-不需 Node.js、npm、Worker 更新。保留原本 vendor/engine.js。
-
+MultiAssetLiquidityRadar v2.1.43-rc.1
+解壓至 SStateMarketTerminal 根目錄，覆蓋以下檔案。
 MultiAssetLiquidityRadar/index.html
 MultiAssetLiquidityRadar/style.css
+MultiAssetLiquidityRadar/workspace.js
+MultiAssetLiquidityRadar/drawing-workspace.js
 MultiAssetLiquidityRadar/trading-chart-kit.js
 MultiAssetLiquidityRadar/VERSION.json
 MultiAssetLiquidityRadar/OVERWRITE_THESE.txt
-MultiAssetLiquidityRadar/TEST_REPORT_v2.1.42-rc.1.txt
+MultiAssetLiquidityRadar/TEST_REPORT_v2.1.43-rc.1.txt

@@ -1208,3 +1208,10 @@ body.radar-workspace{font-size:12px;background:#061523}
 .radar-workspace .floating-chart .radar-area-4h:has(.tck-canvas){cursor:default}
 .radar-workspace .floating-chart.dw-magnet-on .radar-area-4h:has(.tck-canvas){cursor:crosshair}
 .radar-workspace .floating-chart .radar-area-4h .tck-live-beacon{position:absolute;width:28px;height:28px;pointer-events:none;overflow:visible;z-index:2}
+
+/* Combined toolbar and independent RR handles. */
+.radar-workspace .dw-toolbar .tck-periods{gap:3px;flex:none}
+.radar-workspace .floating-chart>.dw-toolbar{max-width:calc(100% - 8px)}
+.tck-rr-handle{position:absolute;width:12px;height:12px;border:2px solid #2962ff;background:#101116;border-radius:50%;pointer-events:auto;touch-action:none;z-index:4;box-sizing:border-box}
+.tck-rr-handle[hidden]{display:none!important}.tck-rr-width{cursor:ew-resize}.tck-rr-entry{cursor:ns-resize}
+.tck-text-align{display:flex;gap:4px}.tck-text-align button{flex:1}.tck-text-align button.active{background:#11616a;border-color:#2acdd2;color:white}

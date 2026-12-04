@@ -1,23 +1,25 @@
 {
-  "version": "2.1.42-rc.1",
+  "version": "2.1.43-rc.1",
+  "baseVersion": "2.1.42-rc.1",
   "releaseDate": "2026-12-04",
-  "baseVersion": "2.1.41-rc.1",
-  "title": "TradingChartKit drawing selection, axis colors and live beacon",
+  "title": "Combined toolbar, text alignment, independent RR anchors and indicator defaults",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Fix R2 remapping selection lifecycle; single selection and blank-click deselect.",
-    "Drawing price labels appear only during selection/creation/editing, matching configured line/border color. Preserve separate RR colors and no price labels on Text.",
-    "Restore original live-price beacon: 17px left of price axis, 6/3px halo/core, 4-second pulse.",
-    "Idle default cursor; retain native drawing hit cursors, CTRL magnet and panning.",
-    "Chromium fixture validation; real network/deployment not verified."
+    "Combine 4H/1D/1W and candle/line switches with movable drawing toolbar; new default dock top right, move below OHLC if narrow.",
+    "Text alignment left/center/right, saved in existing text options.",
+    "Independent RR left-width and right-entry handles; CTRL OHLC snapping; stop/target prices unchanged. Entry clamped to valid stop/target interval.",
+    "Default MA3 enabled and HA hidden when no explicit saved preference; retain explicit saved indicator preferences.",
+    "No Worker, vendor engine or market calculations changes."
   ],
   "modifiedFiles": [
     "MultiAssetLiquidityRadar/index.html",
     "MultiAssetLiquidityRadar/style.css",
+    "MultiAssetLiquidityRadar/workspace.js",
+    "MultiAssetLiquidityRadar/drawing-workspace.js",
     "MultiAssetLiquidityRadar/trading-chart-kit.js",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.42-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.43-rc.1.txt"
   ],
-  "deploy": "GitHub Pages static files only; no Worker or build changes."
+  "deploy": "Static GitHub Pages overwrite; no build/Worker changes."
 }

@@ -1215,3 +1215,65 @@ body.radar-workspace{font-size:12px;background:#061523}
 .tck-rr-handle{position:absolute;width:12px;height:12px;border:2px solid #2962ff;background:#101116;border-radius:50%;pointer-events:auto;touch-action:none;z-index:4;box-sizing:border-box}
 .tck-rr-handle[hidden]{display:none!important}.tck-rr-width{cursor:ew-resize}.tck-rr-entry{cursor:ns-resize}
 .tck-text-align{display:flex;gap:4px}.tck-text-align button{flex:1}.tck-text-align button.active{background:#11616a;border-color:#2acdd2;color:white}
+
+/* v2.2.0: one market rail, global rank pagination, content-height floating free list. */
+.radar-workspace #liq-crypto-nav{left:auto;right:7px;z-index:150;overflow:hidden}
+.radar-workspace #liq-crypto-nav .liq-nav-list{overflow-y:auto!important;scrollbar-width:thin}
+.radar-workspace #liq-crypto-list>.liq-nav-row{height:clamp(19px,calc((100dvh - var(--workspace-footer-height) - 98px)/21),40px);min-height:0;max-height:40px;flex:none}
+.radar-workspace .liq-nav-row[hidden],.radar-workspace #liq-custom-nav[hidden],.radar-workspace #customRecall[hidden]{display:none!important}
+#radarPages{display:flex;align-items:center;gap:4px;flex:none}
+#radarPages button,#customRecall{border:1px solid #3c6880;background:#12364f;color:#d7eafa;border-radius:4px;cursor:pointer;font:700 11px system-ui,sans-serif}
+#radarPages button{width:31px;height:24px;padding:0}
+#radarPages button[aria-pressed="true"]{background:#11616a;border-color:#2acdd2;color:#fff}
+.radar-workspace #liq-custom-nav{position:fixed;left:7px;right:auto;top:86px;bottom:auto;height:auto;max-height:calc(100dvh - var(--workspace-footer-height) - 14px);z-index:160;overflow:hidden;padding:6px;width:min(var(--liq-panel-width),calc(100vw - 14px));box-sizing:border-box}
+.radar-workspace #liq-custom-nav .liq-nav-content{height:auto;flex:0 1 auto;min-height:0}
+.radar-workspace #liq-custom-nav .liq-nav-list{flex:0 1 auto!important;height:auto!important;overflow-y:auto!important;max-height:calc(100dvh - var(--workspace-footer-height) - 64px)!important}
+.radar-workspace #liq-custom-nav .liq-nav-row{height:var(--watch-row-height)!important;min-height:var(--watch-row-height)!important;max-height:var(--watch-row-height)!important;flex:0 0 var(--watch-row-height)!important}
+.radar-workspace #customDragHead{cursor:grab;touch-action:none;user-select:none;justify-content:flex-start;gap:5px;white-space:nowrap}
+#customGrip{color:#91c5d8;font-size:16px;line-height:1;flex:none}
+#customDragHead #customAddSymbol{margin-left:auto}
+#customHide{font-size:14px;line-height:1;min-width:22px}
+#customRecall{position:fixed;left:4px;top:86px;z-index:161;display:flex;flex-direction:column;align-items:center;gap:6px;width:26px;padding:6px 3px;box-shadow:0 4px 14px #0008;border-color:#38a0b7;color:#b7eaf3}
+#customRecall span{writing-mode:vertical-rl;letter-spacing:2px}
+.radar-workspace .floating-chart{min-width:0}
+@media(max-width:800px){
+ :root{--liq-panel-width:min(300px,45vw)}
+ .radar-workspace #liq-crypto-nav{padding:4px;right:4px}
+ .radar-workspace #liq-crypto-nav .liq-nav-heading{font-size:9px;gap:2px;padding:0;height:29px;min-height:29px}
+ #radarPages{gap:2px}#radarPages button{width:20px;height:22px;font-size:10px}
+ .radar-workspace #liq-crypto-nav .liq-nav-row{gap:1px}
+ .radar-workspace #liq-crypto-nav .liq-nav-mark-trigger{width:9px;min-width:9px}
+ .radar-workspace #liq-crypto-nav .liq-nav-mark-glyph{width:6px}
+ .radar-workspace #liq-crypto-nav .liq-alert-bell{width:12px!important;min-width:12px!important;font-size:9px!important}
+ .radar-workspace #liq-crypto-nav .liq-nav-indicators{gap:1px}
+ .radar-workspace #liq-crypto-nav .metric-s{width:24px}.radar-workspace #liq-crypto-nav .metric-mid{width:29px}
+ .radar-workspace #liq-crypto-nav .metric-ha,.radar-workspace #liq-crypto-nav .metric-cci{width:13px}
+ .radar-workspace #liq-crypto-nav .metric .state-badge,.radar-workspace #liq-crypto-nav .metric .mid-label{font-size:6px!important}
+ .radar-workspace #liq-crypto-nav .metric .ha-color{font-size:9px!important}
+ .radar-workspace #liq-crypto-nav .liq-nav-main{flex-direction:column;align-items:flex-start;gap:0;line-height:1}
+ .radar-workspace #liq-crypto-nav .liq-nav-values{flex-direction:row;gap:2px}.radar-workspace #liq-crypto-nav .liq-nav-quote,.radar-workspace #liq-crypto-nav .liq-nav-change{font-size:6px}
+ .radar-workspace #liq-crypto-nav .liq-nav-symbol{font-size:8px}
+ .radar-workspace #liq-custom-nav{width:min(305px,calc(100vw - 14px))}
+ .radar-workspace #chartTaskbar.chart-taskbar{left:5px!important;right:5px!important;width:auto!important;bottom:calc(var(--workspace-footer-height) + 2px)!important;overflow-x:auto;z-index:155}
+ .radar-workspace #chartTaskbar #chartWindowMessage:not(:empty){left:8px!important}
+}
+/* Narrow viewports: free list stays inside the chart side; rail ends above dock. */
+@media(max-width:800px){
+ .radar-workspace #liq-crypto-nav{bottom:calc(var(--workspace-footer-height) + 46px)}
+ .radar-workspace #liq-crypto-list>.liq-nav-row{height:clamp(19px,calc((100dvh - var(--workspace-footer-height) - 142px)/21),40px)}
+ .radar-workspace #liq-custom-nav{width:min(305px,calc(55vw - 18px));padding:4px;max-height:calc(100dvh - var(--workspace-footer-height) - 54px)}
+ .radar-workspace #liq-custom-nav .liq-nav-heading{height:27px;min-height:27px;font-size:9px;padding:0;gap:2px}
+ #customGrip{font-size:12px}#customDragHead .custom-plus,#customDragHead .custom-manage-btn{font-size:9px;padding:2px;min-width:0}#customHide{width:16px}
+ .radar-workspace #liq-custom-nav .liq-nav-row{gap:1px}
+ .radar-workspace #liq-custom-nav .liq-nav-mark-trigger{width:9px;min-width:9px}
+ .radar-workspace #liq-custom-nav .liq-nav-mark-glyph{width:6px}
+ .radar-workspace #liq-custom-nav .liq-alert-bell{width:12px!important;min-width:12px!important;font-size:9px!important}
+ .radar-workspace #liq-custom-nav .liq-nav-indicators{gap:1px}
+ .radar-workspace #liq-custom-nav .metric-s{width:24px}.radar-workspace #liq-custom-nav .metric-mid{width:29px}
+ .radar-workspace #liq-custom-nav .metric-ha,.radar-workspace #liq-custom-nav .metric-cci{width:13px}
+ .radar-workspace #liq-custom-nav .metric .state-badge,.radar-workspace #liq-custom-nav .metric .mid-label{font-size:6px!important}
+ .radar-workspace #liq-custom-nav .metric .ha-color{font-size:9px!important}
+ .radar-workspace #liq-custom-nav .liq-nav-main{flex-direction:column;align-items:flex-start;gap:0;line-height:1}
+ .radar-workspace #liq-custom-nav .liq-nav-values{flex-direction:row;gap:2px}.radar-workspace #liq-custom-nav .liq-nav-quote,.radar-workspace #liq-custom-nav .liq-nav-change{font-size:6px}
+ .radar-workspace #liq-custom-nav .liq-nav-symbol{font-size:8px}
+}

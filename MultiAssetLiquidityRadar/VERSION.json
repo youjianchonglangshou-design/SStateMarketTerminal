@@ -1,19 +1,25 @@
 {
-  "version": "2.1.45-rc.1",
-  "baseVersion": "2.1.44-rc.1",
+  "version": "2.2.0-rc.1",
+  "baseVersion": "2.1.45-rc.1",
   "releaseDate": "2026-12-04",
-  "title": "Default new text drawings to left alignment",
+  "title": "Unified 63-symbol radar and floating watchlist",
   "scannerVersion": "1.0.0",
   "changes": [
-    "New Text drawings default to left text and box alignment. Existing explicit alignment preserved.",
-    "Text editor fallback is left; center/right controls unchanged."
+    "Unified 63-symbol ranking, three pages of 21; marked symbols first, then slope.",
+    "Floating watchlist with 15-item limit, dynamic height, drag, close and recall.",
+    "Preserve chart engine, analysis algorithms and existing R2 workspace; extend existing Worker schema."
   ],
   "modifiedFiles": [
+    "MultiAssetLiquidityRadar/app.js",
     "MultiAssetLiquidityRadar/index.html",
-    "MultiAssetLiquidityRadar/trading-chart-kit.js",
+    "MultiAssetLiquidityRadar/style.css",
+    "MultiAssetLiquidityRadar/symbols.js",
+    "MultiAssetLiquidityRadar/workspace-sync.js",
+    "MultiAssetLiquidityRadar/workspace.js",
+    "cloudflare/worker.js",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.45-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.0-rc.1.txt"
   ],
-  "deploy": "Static GitHub Pages overwrite; no build/Worker changes."
+  "deploy": "Deploy existing cloudflare/worker.js to the same Worker and R2 binding first, then overwrite static GitHub Pages files. No Node build."
 }

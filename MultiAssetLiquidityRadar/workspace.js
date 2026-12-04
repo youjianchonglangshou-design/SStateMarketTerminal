@@ -18,22 +18,20 @@
  let activeId=null,serial=0,drag=null,noticeTimer=0,resizeTimer=0,layoutVariant=1;
  let riskDefaults={riskAmount1:1000,riskAmount2:100};
  let rrThresholds=window.LIQ_RR_CONFIG?.getThresholds?.()||{continuation:1.5,reversal:1.7};
- const min=(k)=>({w:Math.min(320,Math.max(300,innerWidth-18)),h:Math.min(250,Math.max(220,innerHeight-74))})[k];
+ const chartRight=()=>Math.max(1,Math.floor($('liq-crypto-nav').getBoundingClientRect().left)-7);
+ const min=(k)=>({w:Math.min(320,Math.max(1,chartRight()-7)),h:Math.min(250,Math.max(220,innerHeight-74))})[k];
  const clamp=(n,lo,hi)=>Math.min(Math.max(n,lo),Math.max(lo,hi));
- const maxW=()=>Math.max(min('w'),innerWidth-8);
- const maxH=()=>Math.max(min('h'),innerHeight-53);
+ const maxW=()=>Math.max(min('w'),chartRight()-7);
+ const maxH=()=>Math.max(min('h'),innerHeight-(innerWidth<=800?94:53));
  function defaults(n=0){
-   const margin=innerWidth>1200?Math.min(386,Math.max(316,innerWidth*.195))+12:Math.min(316,innerWidth*.3);
-   const space=Math.max(470,innerWidth-margin*2-8);
-   const w=Math.round(Math.min(1120,Math.max(480,space)));
-   const h=Math.round(Math.min(590,Math.max(340,(innerHeight-58)*.64)));
-   const stagger=n*34;
-   return constrain({x:Math.round((innerWidth-w)/2)+stagger,y:Math.max(8,Math.round((innerHeight-h-53)*.42))+stagger,w,h});
+   const stagger=n*28;
+   const w=Math.max(min('w'),maxW()-stagger),h=Math.max(min('h'),maxH()-stagger-6);
+   return constrain({x:7+stagger,y:7+stagger,w,h});
  }
  function constrain(g){
    const w=clamp(Number(g.w)||min('w'),min('w'),maxW());
    const h=clamp(Number(g.h)||min('h'),min('h'),maxH());
-   return {x:clamp(Number(g.x)||0,0,Math.max(0,innerWidth-w)),y:clamp(Number(g.y)||0,0,Math.max(0,innerHeight-h-49)),w,h};
+   return {x:clamp(Number(g.x)||0,0,Math.max(0,chartRight()-w)),y:clamp(Number(g.y)||0,0,Math.max(0,innerHeight-h-(innerWidth<=800?90:49))),w,h};
  }
  function storageGet(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch(_){return null;}}
  function saveMA3(){try{localStorage.setItem(MA3_KEY,JSON.stringify(Object.fromEntries(windows.map(w=>[w.id,w.showMA3]))));}catch(_){}}
@@ -45,7 +43,7 @@
    button.setAttribute('aria-label','MA3 '+unit+'開關');
  }
  function save(){
-   try{localStorage.setItem(KEY,JSON.stringify({activeId,riskDefaults,rrThresholds,windows:windows.map(w=>({id:w.id,symbol:w.symbol,geom:w.geom,toolbarPos:w.toolbarPos,locked:w.locked,minimized:w.minimized,priceScale:w.priceScale,pricePan:w.pricePan,priceView:w.priceView,maximized:w.maximized,haSelected:w.haSelected,behindCrypto:w.behindCrypto,timeframe:w.timeframe,displayMode:w.displayMode,viewCount:w.viewCount,viewOffset:w.viewOffset}))}));window.LIQ_SHARED_STATE?.changed?.();}catch(_){/* private mode */}
+   try{localStorage.setItem(KEY,JSON.stringify({layout:window.LIQ_SHARED_STATE?.getLayout?.()||{},activeId,riskDefaults,rrThresholds,windows:windows.map(w=>({id:w.id,symbol:w.symbol,geom:w.geom,toolbarPos:w.toolbarDocked?null:w.toolbarPos,locked:w.locked,minimized:w.minimized,priceScale:w.priceScale,pricePan:w.pricePan,priceView:w.priceView,maximized:w.maximized,haSelected:w.haSelected,behindCrypto:w.behindCrypto,timeframe:w.timeframe,displayMode:w.displayMode,viewCount:w.viewCount,viewOffset:w.viewOffset,showMA3:w.showMA3}))}));window.LIQ_SHARED_STATE?.changed?.();}catch(_){/* private mode */}
  }
  function announce(msg){
    $('chartWindowMessage').textContent=msg;
@@ -57,9 +55,8 @@
  function sortStack(){
    // Explicit three-layer market topology: stock < chart (including sent-back)
    // < crypto for sent-back charts only. Foreground charts over both watchlists.
-   $('liq-stock-nav').style.zIndex='60';
-   $('liq-custom-nav').style.zIndex='60';
-   $('liq-crypto-nav').style.zIndex='101';
+   $('liq-custom-nav').style.zIndex='160';
+   $('liq-crypto-nav').style.zIndex='150';
    windows.forEach((w,i)=>{
      w.el.style.zIndex=String(w.behindCrypto?90+Math.min(i,8):120+i);
      w.el.classList.toggle('is-focused',w.id===activeId&&!w.minimized);
@@ -68,7 +65,7 @@
  }
  function paint(w){
    if(w.maximized){
-     Object.assign(w.el.style,{left:'4px',top:'4px',width:Math.max(320,innerWidth-8)+'px',height:Math.max(220,innerHeight-53)+'px',right:'auto',bottom:'auto'});
+     Object.assign(w.el.style,{left:'4px',top:'4px',width:maxW()+'px',height:maxH()+'px',right:'auto',bottom:'auto'});
      w.el.classList.add('is-maximized');w.applyToolbarPos?.();return;
    }
    w.el.classList.remove('is-maximized');
@@ -489,10 +486,8 @@
    const visible=windows.filter(w=>!w.minimized);
    const n=visible.length;
    if(!n){announce('請先開啟圖表');return;}
-   const crypto=$('liq-crypto-nav').getBoundingClientRect();
-   const stock=$('liq-stock-nav').getBoundingClientRect();
-   const left=Math.ceil(crypto.right+7),right=Math.floor(stock.left-7);
-   const top=7,bottom=Math.floor(innerHeight-53);
+   const left=7,right=chartRight();
+   const top=7,bottom=Math.floor(innerHeight-(innerWidth<=800?94:53));
    const width=Math.max(1,right-left),height=Math.max(1,bottom-top),gap=6;
    const splitW=(width-gap)/2,splitH=(height-gap)/2;
    let regions=[];
@@ -528,7 +523,10 @@
      if(symbol)initial=[{symbol,id:'chart-1',geom:legacy,locked:false,minimized:false}];
    }
    const ma3Prefs=storageGet(MA3_KEY)||{};
-   for(const s of initial)create(s.symbol,{id:s.id,geom:s.geom,toolbarPos:(storageGet(TOOLBAR_KEY)||{})[s.id]||null,locked:s.locked,minimized:s.minimized,priceScale:s.priceScale,pricePan:s.pricePan,priceView:s.priceView,maximized:s.maximized,haSelected:s.haSelected,behindCrypto:s.behindCrypto,timeframe:s.timeframe,displayMode:s.displayMode,viewCount:s.viewCount,viewOffset:s.viewOffset,showMA3:ma3Prefs[s.id]!==false,quiet:true});
+   const migrating=stored?.layout?.version!==2;
+   const migrateGeom=(s,i)=>{if(!migrating)return s.geom;const g=s.geom;if(!g)return defaults(i);const oldLeft=Math.min(365,Math.max(0,$('liq-crypto-nav').offsetWidth+14)),right=chartRight();if(g.x>=oldLeft-24&&g.x+g.w<=right+24&&right>oldLeft+80){const factor=(right-7)/(right-oldLeft);return {...g,x:Math.round(7+(g.x-oldLeft)*factor),w:Math.round(g.w*factor)};}return g;};
+   window.LIQ_SHARED_STATE?.setLayout?.({version:2});
+   for(const s of initial)create(s.symbol,{id:s.id,geom:migrateGeom(s,initial.indexOf(s)),toolbarPos:migrating?((storageGet(TOOLBAR_KEY)||{})[s.id]||null):(s.toolbarPos||null),locked:s.locked,minimized:s.minimized,priceScale:s.priceScale,pricePan:s.pricePan,priceView:s.priceView,maximized:s.maximized,haSelected:s.haSelected,behindCrypto:s.behindCrypto,timeframe:s.timeframe,displayMode:s.displayMode,viewCount:s.viewCount,viewOffset:s.viewOffset,showMA3:typeof s.showMA3==='boolean'?s.showMA3:ma3Prefs[s.id]!==false,quiet:true});
    const chosen=byId(stored?.activeId)||[...windows].reverse().find(w=>!w.minimized)||null;
    if(chosen&&!chosen.minimized)activate(chosen);else{activeId=null;sortStack();updateTabs();save();}
    // Deliberately allow zero windows after user closes all; taskbar remains to add one.

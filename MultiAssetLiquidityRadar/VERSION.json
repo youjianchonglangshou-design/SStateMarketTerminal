@@ -1,25 +1,18 @@
 {
-  "version": "2.2.0-rc.1",
-  "baseVersion": "2.1.45-rc.1",
+  "version": "2.2.1-rc.1",
+  "baseVersion": "2.2.0-rc.1",
   "releaseDate": "2026-12-04",
-  "title": "Unified 63-symbol radar and floating watchlist",
+  "title": "Independent risk anchor drag",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Unified 63-symbol ranking, three pages of 21; marked symbols first, then slope.",
-    "Floating watchlist with 15-item limit, dynamic height, drag, close and recall.",
-    "Preserve chart engine, analysis algorithms and existing R2 workspace; extend existing Worker schema."
+    "Preserve entry and target prices when dragging stop, including Ctrl snapping; prevent implicit direction reversal and 3R recalculation."
   ],
   "modifiedFiles": [
-    "MultiAssetLiquidityRadar/app.js",
+    "MultiAssetLiquidityRadar/trading-chart-kit.js",
     "MultiAssetLiquidityRadar/index.html",
-    "MultiAssetLiquidityRadar/style.css",
-    "MultiAssetLiquidityRadar/symbols.js",
-    "MultiAssetLiquidityRadar/workspace-sync.js",
-    "MultiAssetLiquidityRadar/workspace.js",
-    "cloudflare/worker.js",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.0-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.1-rc.1.txt"
   ],
-  "deploy": "Deploy existing cloudflare/worker.js to the same Worker and R2 binding first, then overwrite static GitHub Pages files. No Node build."
+  "deploy": "Overlay static files on v2.2.0-rc.1; existing Worker and R2 unchanged."
 }

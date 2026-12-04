@@ -1,0 +1,9 @@
+原版復現：實際 Chromium CTRL 拖動止損跨過進場價，多單 entry=100, stop=120, target=40 (RR=3)，空單 entry=100, stop=80, target=160 (RR=3)。
+修正：僅覆寫 RadarPosition.setPoint 的已完成止損端點；保留進場、目標價格及原時間端點連動，跨越進場價時限制止損在原方向的一個最小價格單位之外。
+測試：Chromium/Playwright，真實 vendor engine、adapter、drawing-workspace，固定測試 OHLC 與模擬 fetch（非正式 R2）。
+PASS 多/空 CTRL 止損跨越再返回：目標保持 113/87，止損吸附 80/120，RR 0.65。
+PASS 多/空無 CTRL 止損跨越再返回：目標不變。
+PASS 多/空 CTRL 止盈拖曳：止損不變。
+PASS 新建 RR 1.2997、右鍵取消未完成部位、瀏覽器 pageerror 0。
+已檢視 1100x650 圖表截圖。
+未驗證：完整雷達所有互動、正式行情、真實 R2 同步。未修改 vendor engine、清單、排序、Worker。

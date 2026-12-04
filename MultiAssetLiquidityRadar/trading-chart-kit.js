@@ -18,7 +18,20 @@ function registerRadarTools(E,plugin){
   points(){if(this._points.length===1&&this._lastPoint&&this.isCreating())return this.targetPoints(this._points[0],this._lastPoint);return super.points();}
   isCurrentLong(){if(this._points.length===1&&this._lastPoint&&this.isCreating())return this._lastPoint.price>=this._points[0].price;return super.isCurrentLong();}
   addPoint(point){if(this._clickCount===0)return super.addPoint(point);if(this._clickCount!==1||this.isFinished())return;const p=this.targetPoints(this._points[0],point);this.setPoints(p);this._clickCount=2;this._isLong=p[2].price>=p[0].price;this.tryFinish();}
-  setPoint(index,point){if(index===0&&this._points.length>=3){const p=this._points[0],q=this._points[1];if(p.timestamp<=q.timestamp){this._points[0]={...p,timestamp:Math.min(point.timestamp,q.timestamp-1)};}else if(this.options().radar?.limitEnabled!==false){const step=this.getSeries().options().priceFormat.minMove||.01;const lo=Math.min(q.price,this._points[2].price)+step,hi=Math.max(q.price,this._points[2].price)-step;if(lo<=hi)this._points[0]={...p,price:Math.max(lo,Math.min(hi,point.price))};}return;}return super.setPoint(index,point);}
+  setPoint(index,point){if(index===0&&this._points.length>=3){const p=this._points[0],q=this._points[1];if(p.timestamp<=q.timestamp){this._points[0]={...p,timestamp:Math.min(point.timestamp,q.timestamp-1)};}else if(this.options().radar?.limitEnabled!==false){const step=this.getSeries().options().priceFormat.minMove||.01;const lo=Math.min(q.price,this._points[2].price)+step,hi=Math.max(q.price,this._points[2].price)-step;if(lo<=hi)this._points[0]={...p,price:Math.max(lo,Math.min(hi,point.price))};}return;}if(index===1&&this._points.length>=3&&!this.isCreating()){
+   // The vendor stop-anchor state machine flips direction and forces 3R when
+   // a snapped stop crosses entry. Radar positions keep their chosen direction
+   // and target price; only the stop price and the existing shared end time move.
+   const [entry,stop,target]=this._points,step=this.getSeries().options().priceFormat.minMove||.01;
+   if(!good(point.price)||!Number.isFinite(point.timestamp))return;
+   const long=target.price>entry.price;
+   const round=v=>Math.round(v/step)*step;
+   const boundary=long?round(entry.price-step):round(entry.price+step);
+   if(!good(boundary))return;
+   this._points[1]={...stop,timestamp:point.timestamp,price:long?Math.max(step,Math.min(round(point.price),boundary)):Math.max(round(point.price),boundary)};
+   this._points[2]={...target,timestamp:point.timestamp};
+   this._isLong=long;this._flipModeActive=false;return;
+  }return super.setPoint(index,point);}
  }
  reg(type,RadarPosition);
  }else if(['HorizontalLine','Rectangle','Brush'].includes(type)){

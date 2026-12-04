@@ -1,17 +1,8 @@
-MultiAssetLiquidityRadar v2.2.0-rc.1
-候選版（未完成正式雲端驗收）
-
-將 ZIP 解壓縮覆蓋 SStateMarketTerminal 根目錄。
-重要：先將 cloudflare/worker.js 更新至原有 Worker，再更新 GitHub Pages。沿用原 Worker 網址、R2 綁定及所有既有資料，不新建 bucket，不刪除資料。不需 Node.js。
-
-覆蓋清單：
-MultiAssetLiquidityRadar/app.js
+MultiAssetLiquidityRadar v2.2.1-rc.1
+基於 v2.2.0-rc.1；僅覆蓋以下檔案至 SStateMarketTerminal 根目錄。
+本次不用重新部署 Worker。
+MultiAssetLiquidityRadar/trading-chart-kit.js
 MultiAssetLiquidityRadar/index.html
-MultiAssetLiquidityRadar/style.css
-MultiAssetLiquidityRadar/symbols.js
-MultiAssetLiquidityRadar/workspace-sync.js
-MultiAssetLiquidityRadar/workspace.js
-cloudflare/worker.js
 MultiAssetLiquidityRadar/VERSION.json
 MultiAssetLiquidityRadar/OVERWRITE_THESE.txt
-MultiAssetLiquidityRadar/TEST_REPORT_v2.2.0-rc.1.txt
+MultiAssetLiquidityRadar/TEST_REPORT_v2.2.1-rc.1.txt

@@ -1,0 +1,9 @@
+驗收報告 v2.1.44-rc.1
+基準：SStateMarketTerminal-main(1).zip + 上次 v2.1.43-rc.1 覆蓋檔。
+Chromium 144 / Playwright：原 HTML/CSS、workspace、drawing-workspace、chart4h、TradingChartKit adapter、原編譯 vendor engine，固定測試 OHLC 和模擬 R2；非正式行情。
+PASS：1440×900、1024×768、390×844，拖曳把手均為第一個 DOM 元素，截圖確認順序。
+PASS：實際滑鼠向右／左／右拖曳，右側保留 8–8.5px，未侵入價格軸；預設位置無 OHLC 重疊。
+PASS：真實圖表 API 將價格軸由 96px 擴為 160px，三種尺寸皆自動重新限制工具列，保留至少 8px。恢復 96px 後仍未侵入。
+PASS：4H/1D/1W、K 線/折線切換後檢查價格軸邊界；六種工具可選取，右鍵可取消；無 pageerror。
+窄版保留橫向捲動，以免侵入價格軸。既有已保存的工具列位置若超過新邊界將被限制；手動拖曳位置仍保留原儲存方式。
+限制：遠端 Desktop Commander 離線；瀏覽器網路導航受管理政策限制，測試使用本機注入頁面及資料，不代表正式 GitHub Pages、即時行情、R2、跨關頁記憶已驗證。未重跑全部非目標雷達功能。

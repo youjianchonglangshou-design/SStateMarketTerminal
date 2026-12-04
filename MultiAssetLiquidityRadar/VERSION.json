@@ -1,25 +1,22 @@
 {
-  "version": "2.1.43-rc.1",
-  "baseVersion": "2.1.42-rc.1",
+  "version": "2.1.44-rc.1",
+  "baseVersion": "2.1.43-rc.1",
   "releaseDate": "2026-12-04",
-  "title": "Combined toolbar, text alignment, independent RR anchors and indicator defaults",
+  "title": "Leftmost toolbar grip and price-scale clearance",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Combine 4H/1D/1W and candle/line switches with movable drawing toolbar; new default dock top right, move below OHLC if narrow.",
-    "Text alignment left/center/right, saved in existing text options.",
-    "Independent RR left-width and right-entry handles; CTRL OHLC snapping; stop/target prices unchanged. Entry clamped to valid stop/target interval.",
-    "Default MA3 enabled and HA hidden when no explicit saved preference; retain explicit saved indicator preferences.",
-    "No Worker, vendor engine or market calculations changes."
+    "Move drag grip before timeframe/type controls without changing remaining tool order.",
+    "Clamp toolbar to the actual right price scale boundary with 8px clearance; update when scale width or pane width changes.",
+    "Preserve manual placement, default top-right docking and horizontal scroll on narrow windows."
   ],
   "modifiedFiles": [
     "MultiAssetLiquidityRadar/index.html",
     "MultiAssetLiquidityRadar/style.css",
     "MultiAssetLiquidityRadar/workspace.js",
-    "MultiAssetLiquidityRadar/drawing-workspace.js",
     "MultiAssetLiquidityRadar/trading-chart-kit.js",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.43-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.1.44-rc.1.txt"
   ],
   "deploy": "Static GitHub Pages overwrite; no build/Worker changes."
 }

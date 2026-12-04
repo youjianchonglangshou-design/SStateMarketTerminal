@@ -303,7 +303,19 @@
    // Independent grab bar: dragging this control never pans the chart or moves its window.
    const grip=document.createElement('span');grip.className='dw-toolbar-grip';grip.textContent='⠿';grip.title='按住拖曳整排繪圖工具';grip.setAttribute('role','img');grip.setAttribute('aria-label','拖曳工具列');
    toolbar.append(grip);
-   const setToolbarPos=()=>{const width=el.clientWidth||w.geom.w,height=el.clientHeight||w.geom.h,tw=Math.min(toolbar.offsetWidth||450,width);if(w.toolbarDocked){const x=Math.max(4,width-tw-9),rowTop=strip.offsetTop||32;w.toolbarPos={x,y:x>=ohlc.offsetWidth+24?rowTop:rowTop+(strip.offsetHeight||30)+3};}w.toolbarPos.x=clamp(w.toolbarPos.x,0,Math.max(0,width-tw));w.toolbarPos.y=clamp(w.toolbarPos.y,32,Math.max(32,height-(toolbar.offsetHeight||35)));toolbar.style.left=w.toolbarPos.x+'px';toolbar.style.top=w.toolbarPos.y+'px';};
+   const setToolbarPos=()=>{
+     const width=el.clientWidth||w.geom.w,height=el.clientHeight||w.geom.h;
+     // Reserve the actual right price scale, even when selected drawings widen it.
+     // Before the chart mounts, use its existing 96px minimum scale width.
+     const axisWidth=Math.max(96,w.dwController?.chart?.priceScale('right').width()||0);
+     const plotRight=Math.max(0,width-axisWidth),right=Math.max(0,plotRight-8);
+     toolbar.style.maxWidth=Math.max(0,right-4)+'px';
+     const tw=toolbar.offsetWidth||Math.min(450,Math.max(0,right-4));
+     if(w.toolbarDocked){const x=Math.max(4,right-tw),rowTop=strip.offsetTop||32;w.toolbarPos={x,y:x>=ohlc.offsetWidth+24?rowTop:rowTop+(strip.offsetHeight||30)+3};}
+     w.toolbarPos.x=clamp(w.toolbarPos.x,0,Math.max(0,right-tw));
+     w.toolbarPos.y=clamp(w.toolbarPos.y,32,Math.max(32,height-(toolbar.offsetHeight||35)));
+     toolbar.style.left=w.toolbarPos.x+'px';toolbar.style.top=w.toolbarPos.y+'px';
+   };
    let grab=null;grip.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.preventDefault();ev.stopPropagation();grab={id:ev.pointerId,x:ev.clientX,y:ev.clientY,px:w.toolbarPos.x,py:w.toolbarPos.y};grip.setPointerCapture(ev.pointerId);});
    grip.addEventListener('pointermove',ev=>{if(!grab||grab.id!==ev.pointerId)return;w.toolbarDocked=false;w.toolbarPos.x=grab.px+ev.clientX-grab.x;w.toolbarPos.y=grab.py+ev.clientY-grab.y;setToolbarPos();});
    const finishGrip=ev=>{if(!grab||grab.id!==ev.pointerId)return;grab=null;try{grip.releasePointerCapture(ev.pointerId);}catch(_){}if(!w.toolbarDocked){try{localStorage.setItem(TOOLBAR_KEY,JSON.stringify({...storageGet(TOOLBAR_KEY),[w.id]:w.toolbarPos}));}catch(_){}}save();};
@@ -318,7 +330,7 @@
    const strip=document.createElement('div');strip.className='tck-inspection';const ohlc=document.createElement('div');ohlc.className='tck-ohlc';ohlc.textContent='開 — 高 — 低 — 收 —';const switches=document.createElement('div');switches.className='tck-periods';
    for(const [value,txt] of [['4H','4H'],['1D','1D'],['1W','1W']]){const b=makeButton('tck-period',txt,txt+' 週期',()=>{period.value=value;period.dispatchEvent(new Event('change'));});b.dataset.period=value;switches.append(b);}
    for(const [value,txt] of [['candles','K線'],['line','折線']]){const b=makeButton('tck-mode',txt,txt+' 圖表',()=>{mode.value=value;mode.dispatchEvent(new Event('change'));});b.dataset.mode=value;switches.append(b);}
-   strip.append(ohlc);toolbar.insertBefore(switches,grip);el.insertBefore(strip,w.plot);w.tckOHLC=ohlc;w.tckSwitches=switches;const syncSwitches=()=>{switches.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.period===w.timeframe||b.dataset.mode===w.displayMode));};period.addEventListener('change',syncSwitches);mode.addEventListener('change',syncSwitches);syncSwitches();
+   strip.append(ohlc);toolbar.append(switches);el.insertBefore(strip,w.plot);w.tckOHLC=ohlc;w.tckSwitches=switches;const syncSwitches=()=>{switches.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.period===w.timeframe||b.dataset.mode===w.displayMode));};period.addEventListener('change',syncSwitches);mode.addEventListener('change',syncSwitches);syncSwitches();
    let controller;
    const tools=[['horizontal','─','水平線'],['brush','✎','畫筆'],['rectangle','□','矩形'],['fib','Fib','對數斐波那契'],['position','RR','多空部位（先拉目標）'],['text','T','文字']];
    const toolButtons=new Map(),orderDefaults={long:true,short:true};

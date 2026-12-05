@@ -1,18 +1,18 @@
 {
-  "version": "2.2.2-rc.1",
-  "baseVersion": "2.2.1-rc.1",
-  "releaseDate": "2026-12-04",
-  "title": "RR toolbar order-mode synchronization",
+  "version": "2.2.3-rc.1",
+  "baseVersion": "2.2.2-rc.1",
+  "releaseDate": "2026-12-05",
+  "title": "RR horizontal handle crossover",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Read actual toolbar checkbox when arming and finishing RR; synchronize changes into unfinished RR only. Preserve existing per-position order modes and live-price behavior."
+    "Allow RR left width handle to pass the fixed right endpoint, keeping entry/stop/target prices unchanged. Normalize time anchors and restore RR-left/entry-right handles on release. Keep one-bar minimum width and existing order/market modes."
   ],
   "modifiedFiles": [
     "MultiAssetLiquidityRadar/trading-chart-kit.js",
     "MultiAssetLiquidityRadar/index.html",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.2-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.3-rc.1.txt"
   ],
-  "deploy": "Overlay static files on v2.2.1-rc.1; existing Worker and R2 unchanged."
+  "deploy": "Overlay static files on v2.2.2-rc.1; existing Worker and R2 unchanged."
 }

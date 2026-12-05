@@ -1,8 +1,8 @@
-MultiAssetLiquidityRadar v2.2.2-rc.1
-基於 v2.2.1-rc.1；覆蓋以下檔案至 SStateMarketTerminal 根目錄。
+MultiAssetLiquidityRadar v2.2.3-rc.1
+基於 v2.2.2-rc.1；覆蓋以下檔案至 SStateMarketTerminal 根目錄。
 本次不需重新部署 Worker。
 MultiAssetLiquidityRadar/trading-chart-kit.js
 MultiAssetLiquidityRadar/index.html
 MultiAssetLiquidityRadar/VERSION.json
 MultiAssetLiquidityRadar/OVERWRITE_THESE.txt
-MultiAssetLiquidityRadar/TEST_REPORT_v2.2.2-rc.1.txt
+MultiAssetLiquidityRadar/TEST_REPORT_v2.2.3-rc.1.txt

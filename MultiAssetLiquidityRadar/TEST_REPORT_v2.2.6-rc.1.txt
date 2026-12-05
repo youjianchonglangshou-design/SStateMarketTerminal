@@ -1,0 +1,14 @@
+MultiAssetLiquidityRadar v2.2.6-rc.1 — RR 修正驗收
+基準：使用者上傳 SStateMarketTerminal-main(2).zip + 已交付 v2.2.5-rc.1 覆蓋檔。
+原始影片：bandicam 2026-12-05 12-18-28-670.mp4，19.233 秒，抽取每秒影格檢視。
+重現：真實 Chromium 載入原 vendor/engine.js、chart4h.js、style.css 和 trading-chart-kit.js；第一次滑入未選取 RR 左端，getComputedStyle cursor=n-resize。按下、等待選取覆蓋層出現、放開後 native _draggedTool=RR1；未按鍵移動造成時間錨點由 1761224000 變為 1761252800。
+修正後：首次移入 RR 左端/文字，cursor=ew-resize；單擊選取、放開、移動後錨點不變；原生與自訂拖曳狀態均清除。
+實際 Playwright/Chromium 測試：
+- 1440x900、1024x768、390x844，各多單/空單 x 掛單/現價模式，12/12 通過。
+- 各組：初次 hover、單擊後自由移動、RR 文字單擊、連續兩次跨越、放開後端點重排及價格固定、強制失去 pointer capture 復原、右側進場調整/現價跟隨、取消選取、水平線建立、矩形右鍵取消；無 pageerror。
+- 1280x720：多次拖曳、原生止損調整、右側進場獨立調整、刻意攔截相容 mouseup（document capture）、CTRL 吸附真實測試 K 線 OHLC 座標；均通過。
+- 截圖核對：實際 Chromium 圖表局部測試（非完整雷達截圖）。
+- 使用 130 根固定測試 K 線，繪圖保存使用記憶體 DrawingWorkspace 替身。非正式 Pionex 行情或 R2 測試。
+- 原始 vendor engine、CSS、Worker、排序、指標、自由清單功能皆未更改；app.js 只更新測試版本字串，index.html 更新顯示版本和 cache busting。
+- 新增決策：RR 文字亦是水平拖曳熱區，未選取時操作點透明但可命中；只有真正位移才儲存，避免單擊造成意外變動。
+限制：Remote Desktop Commander 離線；未做完整雷達／正式網域／真實 R2 跨裝置或實機觸控驗收。候選版。

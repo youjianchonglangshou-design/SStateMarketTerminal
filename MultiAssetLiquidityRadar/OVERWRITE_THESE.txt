@@ -1,9 +1,9 @@
-v2.2.5-rc.1
-解壓至 SStateMarketTerminal 根目錄。底部工作列為唯一禁止覆蓋區域。
+v2.2.6-rc.1
+基於 v2.2.5-rc.1，解壓至 SStateMarketTerminal 根目錄。
 不需更新 Worker。
-MultiAssetLiquidityRadar/app.js
+MultiAssetLiquidityRadar/trading-chart-kit.js
 MultiAssetLiquidityRadar/index.html
+MultiAssetLiquidityRadar/app.js
 MultiAssetLiquidityRadar/VERSION.json
 MultiAssetLiquidityRadar/OVERWRITE_THESE.txt
-MultiAssetLiquidityRadar/TEST_REPORT_v2.2.5-rc.1.txt
-MultiAssetLiquidityRadar/trading-chart-kit.js
+MultiAssetLiquidityRadar/TEST_REPORT_v2.2.6-rc.1.txt

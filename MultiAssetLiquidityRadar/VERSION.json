@@ -1,21 +1,21 @@
 {
-  "version": "2.2.5-rc.1",
-  "baseVersion": "2.2.4-rc.1",
+  "version": "2.2.6-rc.1",
+  "baseVersion": "2.2.5-rc.1",
   "releaseDate": "2026-12-05",
-  "title": "Free list: reserve bottom workspace footer",
+  "title": "RR pointer cursor and drag release lifecycle",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Allow full horizontal movement over chart and market rail, but stop at least 4px above actual workspace footer top; recalculate on panel/footer resize. Preserve all other functionality."
+    "RR width hit zone and label use ew-resize before selection.",
+    "Prevent click-only width changes; finalize captured pointer on release/lost capture/blur, and recover native RR gesture if mouseup was intercepted.",
+    "Preserve cross-boundary horizontal drag, fixed price anchors, market mode and prior free-list footer boundary."
   ],
   "modifiedFiles": [
-    "MultiAssetLiquidityRadar/app.js",
+    "MultiAssetLiquidityRadar/trading-chart-kit.js",
     "MultiAssetLiquidityRadar/index.html",
+    "MultiAssetLiquidityRadar/app.js",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.5-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.6-rc.1.txt"
   ],
-  "carriedForwardFiles": [
-    "MultiAssetLiquidityRadar/trading-chart-kit.js"
-  ],
-  "deploy": "Overlay on v2.2.2/2.2.3/2.2.4 candidate versions. Existing Worker and R2 unchanged."
+  "deploy": "Overlay on v2.2.5-rc.1. Worker and R2 schema unchanged."
 }

@@ -37,18 +37,6 @@
    status.textContent=`已清除並同步 R2：${okCount} 檔`+(failed.length?`；${failed.length} 檔本機已處理、遠端待同步：${failed.join('、')}`:'');
  });
  const fillRisk=()=>{const d=window.LIQ_WORKSPACE?.getDefaultRisk?.();if(!d)return;$('dwDefaultRisk1').value=d.riskAmount1;$('dwDefaultRisk2').value=d.riskAmount2;};
- const fillRR=()=>{const d=window.LIQ_WORKSPACE?.getRRThresholds?.()||window.LIQ_RR_CONFIG?.getThresholds?.();
-   if(!d)return;$('dwRRContinuation').value=d.continuation;$('dwRRReversal').value=d.reversal;};
- $('dwRRSave')?.addEventListener('click',async()=>{
-   const continuation=Number($('dwRRContinuation').value),reversal=Number($('dwRRReversal').value);
-   const ok=$('dwRRContinuation').value.trim()!==''&&$('dwRRReversal').value.trim()!==''&&
-     await window.LIQ_WORKSPACE?.setRRThresholds?.({continuation,reversal});
-   $('dwRRStatus').textContent=!ok?.valid?'請輸入有效 RR（1.00～100.00）':ok.synced?'RR 已儲存到 R2，跨裝置同步生效':'RR 已存本機，R2 尚未同步成功；連線恢復後重試';
- });
- $('dwRRReset')?.addEventListener('click',async()=>{
-   const defaults=window.LIQ_RR_CONFIG?.DEFAULTS||{continuation:1.5,reversal:1.7};
-   const ok=await window.LIQ_WORKSPACE?.setRRThresholds?.({...defaults});if(ok?.valid){fillRR();$('dwRRStatus').textContent=ok.synced?'已恢復 1.50／1.70 且儲存到 R2':'已恢復預設並存本機，R2 待同步';}
- });
  $('dwDefaultRiskSave')?.addEventListener('click',async()=>{const data={riskAmount1:Number($('dwDefaultRisk1').value),riskAmount2:Number($('dwDefaultRisk2').value)};const ok=await window.LIQ_WORKSPACE?.setDefaultRisk?.(data);$('dwDefaultRiskStatus').textContent=!ok?.valid?'請輸入兩個有效且大於 0 的金額':ok.synced?'止損金額已存入獨立 R2 設定；新畫部位將使用此金額':'止損金額已存本機，R2 尚未同步成功；連線恢復後重試';});
  async function render(){list.replaceChildren();status.textContent='正在讀取 R2 與本機繪圖…';
    const rows=await api.listRemote();status.textContent=rows.length?`共有 ${rows.length} 個具備繪圖記憶的標的`:'沒有可列出的繪圖記憶（遠端若未部署，請檢查 Worker）';
@@ -70,7 +58,7 @@
      list.append(row);
    }updateSelection();
  }
- $('drawingManageButton')?.addEventListener('click',()=>{modal.hidden=false;fillRisk();fillRR();void render();});
+ $('drawingManageButton')?.addEventListener('click',()=>{modal.hidden=false;fillRisk();void render();});
  $('dwManageClose')?.addEventListener('click',clear);
  $('dwManagerRefresh')?.addEventListener('click',()=>void render());
  modal.addEventListener('click',e=>{if(e.target===modal)clear();});

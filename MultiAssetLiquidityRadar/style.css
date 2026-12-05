@@ -892,13 +892,9 @@ body.radar-workspace{font-size:12px;background:#061523}
 .radar-workspace #diagHolder[hidden],.radar-workspace #liq-alert-modal[hidden]{display:none!important;}
 @media(max-width:700px){.radar-workspace #diagHolder{left:8px;right:8px;}}
 
-/* v1.8.4 — tiny RR LED immediately to the right of symbol; no new columns. */
+/* Symbol group layout. */
 .radar-workspace .liq-nav-symbol-group{display:inline-flex;align-items:center;gap:3px;min-width:0;flex:0 1 auto;white-space:nowrap}
 .radar-workspace .liq-nav-symbol-group .liq-nav-symbol{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.radar-workspace .liq-nav-main .liq-rr-led{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1px solid rgba(255,255,255,.22);pointer-events:auto;cursor:help;animation:none!important}
-.radar-workspace .liq-nav-main .liq-rr-led[hidden]{display:none!important}
-.radar-workspace .liq-nav-main .liq-rr-led.rr-long{background:#16D99A;box-shadow:0 0 4px rgba(22,217,154,.62)}
-.radar-workspace .liq-nav-main .liq-rr-led.rr-short{background:#FF5364;box-shadow:0 0 4px rgba(255,83,100,.62)}
 /* v2.0.0 user drawing workspace (independent from live indicator engine) */
 .radar-workspace .floating-chart>.dw-toolbar{position:absolute;z-index:8;left:9px;top:39px;display:flex;gap:3px;align-items:center;max-width:calc(100% - 25px);overflow-x:auto;scrollbar-width:thin;background:#071925e8;border:1px solid #33556a;border-radius:6px;padding:3px 4px;box-shadow:0 2px 8px #0008;white-space:nowrap}
 .radar-workspace .dw-toolbar select,.radar-workspace .dw-toolbar button{font-size:10px!important;min-width:0;padding:4px 6px!important;line-height:1.2;height:24px;flex:none}
@@ -1021,11 +1017,6 @@ body.radar-workspace{font-size:12px;background:#061523}
 }
 
 /* v2.1.0: two globally shared RR thresholds inside existing R2 manager. */
-.radar-workspace .dw-rr-thresholds{border-color:#287f96;background:rgba(17,63,80,.32)}
-.radar-workspace .dw-rr-thresholds legend{color:#80dce8}
-.radar-workspace .dw-rr-thresholds small{display:block;margin:-4px 0 5px;color:#8eafc5}
-.radar-workspace .dw-rr-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
-.radar-workspace .dw-rr-actions button{width:auto;max-width:none;padding:6px 13px}
 .radar-workspace #dwRRReset{background:#18364d;border:1px solid #55788b;color:#d8ebf6}
 .radar-workspace #dwRRSave{background:#087c88;border:1px solid #30a8ae;color:white}
 
@@ -1052,7 +1043,7 @@ body.radar-workspace{font-size:12px;background:#061523}
 .radar-workspace .browser-notify-options input{accent-color:#15c5ae}
 .radar-workspace .browser-notify-permission,.radar-workspace .browser-notify-observed,.radar-workspace .browser-notify-top,.radar-workspace .browser-notify-foot{margin:0;font-size:11px;color:#adc7d7;line-height:1.6}
 .radar-workspace .browser-notify-actions{display:flex;gap:8px}.radar-workspace .browser-notify-actions button{background:#155365;border:1px solid #478999;color:#e6faff;border-radius:5px;padding:5px 12px;cursor:pointer}.radar-workspace .browser-notify-actions button:disabled{opacity:.4;cursor:default}
-.radar-workspace .browser-notify-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.radar-workspace .browser-notify-metrics>div{background:#102f42;border:1px solid #31536b;border-radius:5px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:3px}.radar-workspace .browser-notify-metrics strong{font-size:20px;color:#84e5d3;font-variant-numeric:tabular-nums}.radar-workspace .browser-notify-metrics small{color:#9fc5d3;font-size:10px}
+.radar-workspace .browser-notify-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.radar-workspace .browser-notify-metrics>div{background:#102f42;border:1px solid #31536b;border-radius:5px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:3px}.radar-workspace .browser-notify-metrics strong{font-size:20px;color:#84e5d3;font-variant-numeric:tabular-nums}.radar-workspace .browser-notify-metrics small{color:#9fc5d3;font-size:10px}
 .radar-workspace .browser-notify-label{border-top:1px solid #31536b;padding-top:8px;font-size:11px;font-weight:700;color:#b5dae8}.radar-workspace .browser-notify-events{max-height:140px;min-height:22px;overflow-y:auto;border:1px solid #28495c;border-radius:6px;padding:5px;color:#b8ccdd;font-size:10px}.radar-workspace .browser-notify-event{padding:5px 3px;border-bottom:1px solid #1b4057}.radar-workspace .browser-notify-event:last-child{border-bottom:0}
 @media(max-width:1200px){.radar-workspace .chart-taskbar .browser-notify-trigger{font-size:10px;padding:4px}.radar-workspace .browser-notify-panel{left:12px}}
 
@@ -1277,3 +1268,6 @@ body.radar-workspace{font-size:12px;background:#061523}
  .radar-workspace #liq-custom-nav .liq-nav-values{flex-direction:row;gap:2px}.radar-workspace #liq-custom-nav .liq-nav-quote,.radar-workspace #liq-custom-nav .liq-nav-change{font-size:6px}
  .radar-workspace #liq-custom-nav .liq-nav-symbol{font-size:8px}
 }
+
+/* Keep the notification panel within the narrow viewport. */
+@media(max-width:600px){.radar-workspace .browser-notify-panel{right:10px;left:auto}}

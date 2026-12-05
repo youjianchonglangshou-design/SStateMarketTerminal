@@ -21,53 +21,7 @@
  const state={selected:'',sectorSort:{crypto:'marks',stock:'marks',custom:'watchlist'},cgRecords:new Map(),cgAt:0,cgVersion:'',cgError:'尚未取得',cgBusy:null,group:'all',search:'',sort:'watchlist',sortDir:1,diagDirty:false,priceAt:0,priceBusy:null,loadingJobs:0,queue:[],activeJobs:[],jobSet:new Set(),jobSeq:0,batchEnqueue:false,startupActive:false,cgInitialDone:false,priceInitialDone:false,networkLog:[],renderAt:0};
  const currentRows=()=>records;
  const cgFresh=()=>state.cgAt>0&&!state.cgError&&Date.now()-state.cgAt<180000;
- const sourceName=r=>r.source==='coinglass'?(cgFresh()?'CoinGlass 7D（1週）':'CoinGlass 7D（上次有效值・RR暫停）'):'CoinGlass 7D（尚無界限）';
- // RR reads the exact shared quote and liquidation bounds already used by charts.
- // Invalid/stale values MUST clear the LED instead of retaining yesterday's signal.
- function rrSnapshot(r,now=Date.now()){
-   const price=livePrice(r);
-   // Only fresh, successfully fetched CoinGlass 7D bounds may drive RR.
-   // Price crossing either bound is NOT evidence that the bound is invalid;
-   // RR itself requires lower < price < upper, so suppress such signals.
-   if(r.source!=='coinglass'||!state.cgAt||state.cgError||now-state.cgAt>=180000||
-      !priceEnough(price)||!priceEnough(r.up)||!priceEnough(r.down)||
-      !(r.down<price&&price<r.up))return null;
-   return {price,upper:r.up,lower:r.down,ha:r.ha,haDayKey:r.ha?.t??null,dayKey:Math.floor(now/DAY)*DAY,source:'coinglass',updatedAt:Math.max(r.priceAt,state.cgAt)};
- }
- function refreshRRLed(r){
-   const led=r.dom?.rrLed,scanner=window.LIQ_RR_SCANNER;
-   if(!led)return;
-   const result=scanner?.evaluate(rrSnapshot(r));
-   window.LIQ_BROWSER_NOTIFICATIONS?.onRR(r.id,result);
-   led.hidden=true;led.className='liq-rr-led';led.removeAttribute('title');led.removeAttribute('aria-label');
-   // Shoulder diagnostics are available on the ticker even when the LED is off.
-   // This prevents a wrong/old left shoulder from hiding behind a dark LED.
-   const name=r.dom?.name;
-   if(name){
-     if(result){
-       const sh=result.shoulder;
-       const candidate=result.candidateDirection==='long'?'多':result.candidateDirection==='short'?'空':'無';
-       const ratio=result.candidateDirection==='long'?result.longRR:result.shortRR;
-       name.title='RR 結構 '+(result.stage||'未確認')+'｜候選 '+candidate+
-         (sh?'\n左肩膀 '+MONEY(sh.price)+'（'+tpe(sh.dayKey).slice(0,10)+'，'+sh.method+'）':'\n無有效歷史肩膀')+
-         '\n現價 '+MONEY(result.price)+
-         (Number.isFinite(ratio)?'\n候選 RR '+ratio.toFixed(3)+'｜門檻 '+Number(result.threshold).toFixed(2):'')+
-         '\n結果 '+(result.direction==='none'?'未亮燈（RR未達標或結構無效）':'達標亮燈');
-     } else name.title='RR：等待有效即時價格、7D 清算界與日線階梯資料';
-   }
-   if(!result||result.direction==='none')return;
-   const long=result.direction==='long',ratio=long?result.longRR:result.shortRR;
-   const label=(long?'做多':'做空')+' 理論賺賠比 '+ratio.toFixed(2)+':1';
-   led.classList.add(long?'rr-long':'rr-short');
-   const shoulder=result.shoulder;const shoulderNote=shoulder?('\n歷史左肩膀 '+MONEY(shoulder.price)+'（'+tpe(shoulder.dayKey).slice(0,10)+'，'+shoulder.daysBack+' 日前）'):'\n此階段不需有效肩膀';
-   led.title='情境 '+result.stage+'｜'+label+'｜'+(result.group==='reversal'?'反向／轉勢':'原趨勢／延續')+'門檻 '+result.threshold.toFixed(2)+':1'+shoulderNote+'\n日線平均K '+result.haColor+'\n現價 '+MONEY(result.price)+'\n上界 '+MONEY(result.upper)+'\n下界 '+MONEY(result.lower)+'\n來源 '+'CoinGlass 7D'+'\n計算時間 '+tpe(Date.now());
-   led.setAttribute('aria-label',label);
-   led.hidden=false;
- }
- // Used by the existing bottom R2 drawing-manager settings: re-evaluate LED
- // immediately, without an extra market poll or a forced chart redraw.
- window.LIQ_RR_REFRESH=()=>{window.LIQ_BROWSER_NOTIFICATIONS?.resetRRBaseline();records.forEach(refreshRRLed);};
-
+ const sourceName=r=>r.source==='coinglass'?(cgFresh()?'CoinGlass 7D（1週）':'CoinGlass 7D（上次有效值・過期）'):'CoinGlass 7D（尚無界限）';
  // Ring-style bounded diagnostics: at most 32 entries. Avoid writing large text nodes
  // every 10 seconds when the panel is closed; entries are never persisted to storage.
  const LOG_CAP=32;
@@ -85,7 +39,7 @@
    const sources=records.reduce((acc,r)=>{const key=r.priceFeed||'等待';acc[key]=(acc[key]||0)+1;return acc;},{});
    const info=state.cgDiagnostics||{};
    const matched=records.filter(r=>r.source==='coinglass').length;
-   const cgSummary=`CoinGlass 7D ${cgFresh()?'正常':state.cgAt?'過期（僅保留真實值，RR暫停）':'尚無有效資料'}｜來源 ${info.origin||'等待讀取'}｜解析 ${state.cgRecords.size} 筆｜清單對應 ${matched}/${records.length}｜最後成功 ${state.cgAt?tpe(state.cgAt):'—'}｜加密版本 ${state.cgVersion||'未知'}｜上次嘗試 ${info.at?tpe(info.at):'—'}｜錯誤 ${state.cgError||'無'}｜識別鍵樣本 ${(info.sample||[]).join(',')||'—'}`;
+   const cgSummary=`CoinGlass 7D ${cgFresh()?'正常':state.cgAt?'過期（僅保留真實值）':'尚無有效資料'}｜來源 ${info.origin||'等待讀取'}｜解析 ${state.cgRecords.size} 筆｜清單對應 ${matched}/${records.length}｜最後成功 ${state.cgAt?tpe(state.cgAt):'—'}｜加密版本 ${state.cgVersion||'未知'}｜上次嘗試 ${info.at?tpe(info.at):'—'}｜錯誤 ${state.cgError||'無'}｜識別鍵樣本 ${(info.sample||[]).join(',')||'—'}`;
    return cgSummary+'\n'+(q?`Pionex WebSocket ${q.state}｜訂閱 ${q.subscribed}/${q.desired}｜已收到 ${q.received}｜最後成交 ${q.lastTradeAt?tpe(q.lastTradeAt):'—'}｜接收年齡 ${age}｜重連 ${q.reconnectCount}｜失敗 ${JSON.stringify(q.failed)}`:'Pionex WebSocket：尚未初始化')+`\n價格來源 ${JSON.stringify(sources)}`;
  }
  function renderDiag(){
@@ -212,7 +166,7 @@
   }
   // Cache only successful, VERIFIED CoinGlass 7D decoded records.
   // NEVER persist (or restore) the legacy 15M proxy. Cached levels are
-  // display-only and RR remains disabled until a fresh CoinGlass fetch.
+  // display-only until a fresh CoinGlass fetch.
   const CG_CACHE_KEY='SStateLiquidityRadar.coinglass7d.verified.v1';
   function matchedCG(map){return records.filter(r=>!!resolveCG(r.s,map)).length;}
   function restoreCG(){
@@ -226,9 +180,9 @@
       }
       const matched=matchedCG(map);if(!matched)return;
       state.cgRecords=map;state.cgAt=c.at;state.cgVersion=String(c.version||'?');
-      state.cgError='僅使用上次成功的 CoinGlass 7D 本機快取，等待取得最新資料；RR 暫停';
+      state.cgError='僅使用上次成功的 CoinGlass 7D 本機快取，等待取得最新資料';
       state.cgDiagnostics={at:Date.now(),origin:'上次有效快取（非即時）',sample:[...map.keys()].slice(0,8),matched};
-      log(`CoinGlass 7D 已恢復上次成功紀錄 ${matched}/${records.length}，資料暫視為過期、RR 暫停`);
+      log(`CoinGlass 7D 已恢復上次成功紀錄 ${matched}/${records.length}，資料暫視為過期`);
     }catch(e){log('CoinGlass 7D 快取讀取失敗：'+e.message);}
   }
   function rememberCG(map,version){
@@ -251,7 +205,7 @@
    let po=null,pc=null,before=null,cur=null;
    const history=[];
    for(const b of days){const ho=po===null?(b.o+b.c)/2:(po+pc)/2,hc=(b.o+b.h+b.l+b.c)/4;before=cur;cur={color:hc>=ho?'黃':'紫',ho,hc,t:b.t};history.push(cur);po=ho;pc=hc;}
-   // The RR scanner uses the same complete, formed HA history as the list
+   // Keep the same complete, formed HA history as the list
    // and chart, including today's evolving candle. No independent API fetch.
    return cur?{...cur,priorColor:before?.color||'--',priorHc:before?.hc??null,priorT:before?.t??null,history}:null;
  }
@@ -323,13 +277,13 @@
    // Strict 7D source isolation: market prices NEVER control whether
    // CoinGlass upper/lower levels are kept. Only a NEW valid CoinGlass pull
    // is allowed to change them. Retain last-known actual levels on failures,
-   // mark them stale and disable RR until a fresh successful pull.
+   // mark them stale until a fresh successful pull.
    const cg=resolveCG(r.s,state.cgRecords);
    r.cgId=cg?.sourceId||'';r.cgFactor=cg?.unitFactor||1;
    r.upAmount=cg?.upAmount??null;r.downAmount=cg?.downAmount??null;
    if(cg){
      r.up=cg.upper;r.down=cg.lower;r.source='coinglass';
-     r.errors.cg=cgFresh()?'':('CoinGlass 7D 資料過期，RR 暫停'+(state.cgError?'：'+state.cgError:''));
+     r.errors.cg=cgFresh()?'':('CoinGlass 7D 資料過期'+(state.cgError?'：'+state.cgError:''));
    }else{
      r.up=null;r.down=null;r.source='none';
      r.errors.cg=state.cgError||'CoinGlass 7D 無此標的／尚未取得';
@@ -367,7 +321,7 @@
  function makeRow(r){
    // Indicator nodes are mounted into the fixed sector panel; no 33-chart DOM tree.
    r.dom={
-     tr:null, name:el('span','liq-nav-symbol',r.id), rrLed:el('span','liq-rr-led'),
+     tr:null, name:el('span','liq-nav-symbol',r.id),
      px:el('span','liq-nav-quote','—'), sf:el('span'),
      sBadge:el('span','state-badge unknown','--'),sSub:el('span','state-sub','等待日線'),
      midLabel:el('span','mid-label unknown','--'),midSub:el('span','mid-sub','等待日線'),
@@ -408,7 +362,6 @@
  }
  function renderRow(r){if(!r.dom)return;const d=r.dom;
    d.px.textContent=priceEnough(livePrice(r))?MONEY(r.price):(r.priceAt?'現價過期 --':'現價 --');
-   refreshRRLed(r);
    d.sf.textContent='4H OHLC '+(r.h4Feed?'· '+r.h4Feed:'· 等待 K 線');
    window.LIQ_WORKSPACE?.refreshSymbol(r.id);
    const sv=r.sstate||null,mid=r.midline;
@@ -548,7 +501,7 @@
        btn.title='檢視 '+r.id+' 的 4H K 線圖';btn.setAttribute('aria-label','切換至 '+r.id+' 的圖表');
        const values=el('span','liq-nav-values'),change=el('span','liq-nav-change','—');
        values.append(r.dom.px,change);
-       const symbolGroup=el('span','liq-nav-symbol-group');r.dom.rrLed.hidden=true;symbolGroup.append(r.dom.name,r.dom.rrLed);
+       const symbolGroup=el('span','liq-nav-symbol-group');symbolGroup.append(r.dom.name);
        const main=el('span','liq-nav-main');main.append(symbolGroup,values);btn.append(main);
        btn.addEventListener('click',()=>jumpToSymbol(r));
        const metrics=el('span','liq-nav-indicators');
@@ -776,7 +729,6 @@
      const item=navButtons.get(r.id);if(!item)continue;
      const price=livePrice(r),open=navDayOpen(r,now);
      item.quote.textContent=priceEnough(price)?MONEY(price):'—';
-     refreshRRLed(r);
      item.btn.classList.remove('is-up','is-down','is-flat');
      if(!priceEnough(price)||!priceEnough(open)){
        item.change.textContent='—';
@@ -891,7 +843,7 @@
       }
     })();state.cgBusy=task;return task;
   }
- // Quote layer: WS writes immediately; UI/RR batch at 300ms; 1D indicators at 3s.
+ // Quote layer: WS writes immediately; UI batch at 300ms; 1D indicators at 3s.
  const wsDirty=new Set(),wsDerived=new Set();let wsFlushTimer=null,wsDerivedTimer=null;
  function updateLiveBar(r,price,receivedAt,tickHigh=price,tickLow=price){
    const day=Math.floor(receivedAt/DAY)*DAY, h4Start=Math.floor(receivedAt/(4*H))*(4*H);
@@ -911,7 +863,7 @@
    }else r.live4h=null;
  }
  function quoteUI(r){
-   if(r.dom){r.dom.px.textContent=priceEnough(livePrice(r))?MONEY(r.price):(r.priceAt?'現價過期 --':'現價 --');refreshRRLed(r);}
+   if(r.dom){r.dom.px.textContent=priceEnough(livePrice(r))?MONEY(r.price):(r.priceAt?'現價過期 --':'現價 --');}
    // Keep the chart NOW badge/line in lockstep with the side list, without a full SVG redraw.
    window.LIQ_WORKSPACE?.refreshPrice?.(r.id);
    const item=navButtons.get(r.id);if(item){
@@ -1443,7 +1395,7 @@
    // Signal readiness after publishing the complete live records context.
    window.dispatchEvent(new Event('liq-radar-alert-context-ready'));
    window.LIQ_CHART_API={getData:chartPayload,getPrice:chartPricePayload,hasSymbol:id=>records.some(r=>r.id===id),getWeeklySpec:id=>{const r=records.find(x=>x.id===id);return r?{tv:r.s.tv,pionex:r.s.pionex}:null;},updateActiveSelection,loadExtra4H,loadExtraHistory,primeVisibleHistory,getHistoryState:historyState};
-   window.LIQ_TEST={version:'2.2.6-rc.1',setMarketPage,customIds,compareMarket,updateTabTitle,navDayOpen,applyFastTabQuote,applyWsQuote,records,state,customCoinGlassAliases,addCustomSymbol,removeCustomSymbol,queueStartup,queueMissingProxies,dailyReady,activeChartIds,extractCG,resolveCG,fetchCG,rrSnapshot,restoreCG,matchedCG,dailyAsOf,dailyHA,classifyHaSemanticDot,dailyCciSma,dailySState,renderRow,renderAll,renderActiveChart,jumpToSymbol,updateDerived,calcModel,enqueue,log,renderDiag,reorder,chooseSort,sortValue};
+   window.LIQ_TEST={version:'2.2.7-rc.1',setMarketPage,customIds,compareMarket,updateTabTitle,navDayOpen,applyFastTabQuote,applyWsQuote,records,state,customCoinGlassAliases,addCustomSymbol,removeCustomSymbol,queueStartup,queueMissingProxies,dailyReady,activeChartIds,extractCG,resolveCG,fetchCG,restoreCG,matchedCG,dailyAsOf,dailyHA,classifyHaSemanticDot,dailyCciSma,dailySState,renderRow,renderAll,renderActiveChart,jumpToSymbol,updateDerived,calcModel,enqueue,log,renderDiag,reorder,chooseSort,sortValue};
  }
  (window.LIQ_SHARED_STATE?.ready||Promise.resolve()).then(setup).catch(e=>console.error('[Radar setup]',e));
 })();

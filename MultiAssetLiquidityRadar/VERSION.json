@@ -1,21 +1,27 @@
 {
-  "version": "2.2.6-rc.1",
-  "baseVersion": "2.2.5-rc.1",
+  "version": "2.2.7-rc.1",
+  "baseVersion": "2.2.6-rc.1",
   "releaseDate": "2026-12-05",
-  "title": "RR pointer cursor and drag release lifecycle",
-  "scannerVersion": "1.0.0",
+  "title": "移除 RR 即時偵測，保留手動部位及智慧雷達",
   "changes": [
-    "RR width hit zone and label use ew-resize before selection.",
-    "Prevent click-only width changes; finalize captured pointer on release/lost capture/blur, and recover native RR gesture if mouseup was intercepted.",
-    "Preserve cross-boundary horizontal drag, fixed price anchors, market mode and prior free-list footer boundary."
+    "移除 RR 即時偵測引擎、清單 LED、門檻設定及瀏覽器 RR 通知和統計。",
+    "舊通知紀錄僅保留智慧雷達事件；通知權限、智慧雷達事件去重、Telegram 價格提醒保持。",
+    "止損金額 R2 API 保持相容，舊 RR 門檻不再讀取或寫入；不刪除遠端資料。",
+    "手機通知面板保持在視窗範圍內。手動 RR 繪圖引擎不變。"
   ],
   "modifiedFiles": [
-    "MultiAssetLiquidityRadar/trading-chart-kit.js",
-    "MultiAssetLiquidityRadar/index.html",
     "MultiAssetLiquidityRadar/app.js",
+    "MultiAssetLiquidityRadar/browser-notifications.js",
+    "MultiAssetLiquidityRadar/drawing-manager.js",
+    "MultiAssetLiquidityRadar/workspace.js",
+    "MultiAssetLiquidityRadar/settings-sync.js",
+    "MultiAssetLiquidityRadar/index.html",
+    "MultiAssetLiquidityRadar/style.css",
+    "MultiAssetLiquidityRadar/rr-config.js",
+    "MultiAssetLiquidityRadar/rr-scanner.js",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.6-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.7-rc.1.txt"
   ],
-  "deploy": "Overlay on v2.2.5-rc.1. Worker and R2 schema unchanged."
+  "deploy": "Overlay on v2.2.6-rc.1. No Worker deployment required."
 }

@@ -1,0 +1,8 @@
+MultiAssetLiquidityRadar v2.2.7-rc.1
+基準：本次上傳 SStateMarketTerminal-main (1).zip (v2.2.6-rc.1)
+驗收方式：Chromium/Playwright 載入原始 HTML、CSS、JS 與已編譯圖表引擎；固定 OHLC 測試資料、模擬 fetch/R2、localStorage 與 OS Notification。非正式服務端到端測試。
+通過：1440×900、1024×768、390×844 三種尺寸；63 筆／3×21 分頁、自由清單關閉及呼叫、RR LED 和掃描全域入口不存在、舊 RR-only 偏好不再開啟背景通知、舊 RR 紀錄不顯示；智慧雷達既有事件、新事件、重複事件去重、通知開關與測試通知；繪圖管理保留止損金額49/14並模擬保存50/14，所有 settings PUT 只使用 risk section；手動 RR 工具與 Telegram 鈴鐺入口存在。量測通知與繪圖管理面板未超出視窗。手機分頁及自由清單按鈕用 DOM click 驗證，未測實機觸控。
+實際手動 RR 回歸（1440×900）：多單／空單 × 掛單／現價，4/4 通過；RR 左端游標、點擊不改寬、跨越兩次、失去 pointer capture 後釋放、掛單進場價調整、現價更新、取消選取、水平線及矩形取消。
+JS 語法、ZIP 完整性、覆蓋差異檢查通過。
+保留：Worker/R2 結構、交易分析、TradingChartKit 及 vendor 引擎、自由清單、Telegram 提醒程式均未修改。舊 R2 RR 門檻仍存在但新版不讀寫；舊 rr-scanner.js、rr-config.js 用停用檔覆蓋，不再載入。歷史 README、舊測試報告保留。
+限制：正式 GitHub Pages、實際 Pionex/CoinGlass、R2、OS 通知與 Telegram 發送均未測。本版不承諾完整全專案端到端回歸。

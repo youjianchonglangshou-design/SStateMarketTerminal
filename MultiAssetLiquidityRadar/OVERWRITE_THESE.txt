@@ -1,9 +1,15 @@
-v2.2.6-rc.1
-基於 v2.2.5-rc.1，解壓至 SStateMarketTerminal 根目錄。
+v2.2.7-rc.1
+基於 v2.2.6-rc.1，解壓至 SStateMarketTerminal 專案根目錄。
 不需更新 Worker。
-MultiAssetLiquidityRadar/trading-chart-kit.js
-MultiAssetLiquidityRadar/index.html
 MultiAssetLiquidityRadar/app.js
+MultiAssetLiquidityRadar/browser-notifications.js
+MultiAssetLiquidityRadar/drawing-manager.js
+MultiAssetLiquidityRadar/workspace.js
+MultiAssetLiquidityRadar/settings-sync.js
+MultiAssetLiquidityRadar/index.html
+MultiAssetLiquidityRadar/style.css
+MultiAssetLiquidityRadar/rr-config.js
+MultiAssetLiquidityRadar/rr-scanner.js
 MultiAssetLiquidityRadar/VERSION.json
 MultiAssetLiquidityRadar/OVERWRITE_THESE.txt
-MultiAssetLiquidityRadar/TEST_REPORT_v2.2.6-rc.1.txt
+MultiAssetLiquidityRadar/TEST_REPORT_v2.2.7-rc.1.txt

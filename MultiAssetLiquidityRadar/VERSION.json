@@ -1,18 +1,21 @@
 {
-  "version": "2.2.3-rc.1",
-  "baseVersion": "2.2.2-rc.1",
+  "version": "2.2.5-rc.1",
+  "baseVersion": "2.2.4-rc.1",
   "releaseDate": "2026-12-05",
-  "title": "RR horizontal handle crossover",
+  "title": "Free list: reserve bottom workspace footer",
   "scannerVersion": "1.0.0",
   "changes": [
-    "Allow RR left width handle to pass the fixed right endpoint, keeping entry/stop/target prices unchanged. Normalize time anchors and restore RR-left/entry-right handles on release. Keep one-bar minimum width and existing order/market modes."
+    "Allow full horizontal movement over chart and market rail, but stop at least 4px above actual workspace footer top; recalculate on panel/footer resize. Preserve all other functionality."
   ],
   "modifiedFiles": [
-    "MultiAssetLiquidityRadar/trading-chart-kit.js",
+    "MultiAssetLiquidityRadar/app.js",
     "MultiAssetLiquidityRadar/index.html",
     "MultiAssetLiquidityRadar/VERSION.json",
     "MultiAssetLiquidityRadar/OVERWRITE_THESE.txt",
-    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.3-rc.1.txt"
+    "MultiAssetLiquidityRadar/TEST_REPORT_v2.2.5-rc.1.txt"
   ],
-  "deploy": "Overlay static files on v2.2.2-rc.1; existing Worker and R2 unchanged."
+  "carriedForwardFiles": [
+    "MultiAssetLiquidityRadar/trading-chart-kit.js"
+  ],
+  "deploy": "Overlay on v2.2.2/2.2.3/2.2.4 candidate versions. Existing Worker and R2 unchanged."
 }

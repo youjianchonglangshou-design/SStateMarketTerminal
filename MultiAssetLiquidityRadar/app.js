@@ -714,14 +714,16 @@
    const prefs=window.LIQ_SHARED_STATE?.getLayout?.()||{};
    let pos={x:Number.isFinite(prefs.x)?prefs.x:7,y:Number.isFinite(prefs.y)?prefs.y:86};
    let closed=prefs.closed===true,grab=null;
-   const fit=()=>{if(closed)return;const rail=$('liq-crypto-nav').getBoundingClientRect();const limit=Math.max(7,Math.floor(rail.left-panel.offsetWidth-7));pos.x=clamp(pos.x,4,limit);pos.y=clamp(pos.y,4,Math.max(4,innerHeight-panel.offsetHeight-53));panel.style.left=pos.x+'px';panel.style.top=pos.y+'px';};
+   // Free horizontal movement; the bottom workspace footer is the only reserved area.
+   const footer=$('workspaceFooter');
+   const fit=()=>{if(closed)return;const bottom=Math.min(innerHeight,footer?.getBoundingClientRect().top??innerHeight);pos.x=clamp(pos.x,4,Math.max(4,Math.floor(innerWidth-panel.getBoundingClientRect().width-4)));pos.y=clamp(pos.y,4,Math.max(4,Math.floor(bottom-panel.getBoundingClientRect().height-4)));panel.style.left=pos.x+'px';panel.style.top=pos.y+'px';};
    const persist=()=>window.LIQ_SHARED_STATE?.setLayout?.({...pos,closed});
    const visibility=(save=true)=>{panel.hidden=closed;recall.hidden=!closed;if(!closed)fit();if(save)persist();};
    head.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.target.closest('button'))return;ev.preventDefault();grab={id:ev.pointerId,x:ev.clientX,y:ev.clientY,px:pos.x,py:pos.y};head.setPointerCapture(ev.pointerId);});
    head.addEventListener('pointermove',ev=>{if(grab?.id!==ev.pointerId)return;pos.x=grab.px+ev.clientX-grab.x;pos.y=grab.py+ev.clientY-grab.y;fit();});
    const end=ev=>{if(grab?.id!==ev.pointerId)return;grab=null;persist();};head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end);
    $('customHide').addEventListener('click',()=>{closed=true;visibility();});recall.addEventListener('click',()=>{closed=false;visibility();});
-   window.addEventListener('resize',fit,{passive:true});if('ResizeObserver' in window)new ResizeObserver(fit).observe(panel);
+   window.addEventListener('resize',fit,{passive:true});if('ResizeObserver' in window){const observer=new ResizeObserver(fit);observer.observe(panel);if(footer)observer.observe(footer);}
    visibility(false);
    $('customAddSymbol').addEventListener('click',()=>{if(customIds().length>=CUSTOM_MAX)return;
      $('customSymbolModal').hidden=false;$('customSymbolQuery').value='';renderCustomResults();
@@ -1441,7 +1443,7 @@
    // Signal readiness after publishing the complete live records context.
    window.dispatchEvent(new Event('liq-radar-alert-context-ready'));
    window.LIQ_CHART_API={getData:chartPayload,getPrice:chartPricePayload,hasSymbol:id=>records.some(r=>r.id===id),getWeeklySpec:id=>{const r=records.find(x=>x.id===id);return r?{tv:r.s.tv,pionex:r.s.pionex}:null;},updateActiveSelection,loadExtra4H,loadExtraHistory,primeVisibleHistory,getHistoryState:historyState};
-   window.LIQ_TEST={version:'2.2.0-rc.1',setMarketPage,customIds,compareMarket,updateTabTitle,navDayOpen,applyFastTabQuote,applyWsQuote,records,state,customCoinGlassAliases,addCustomSymbol,removeCustomSymbol,queueStartup,queueMissingProxies,dailyReady,activeChartIds,extractCG,resolveCG,fetchCG,rrSnapshot,restoreCG,matchedCG,dailyAsOf,dailyHA,classifyHaSemanticDot,dailyCciSma,dailySState,renderRow,renderAll,renderActiveChart,jumpToSymbol,updateDerived,calcModel,enqueue,log,renderDiag,reorder,chooseSort,sortValue};
+   window.LIQ_TEST={version:'2.2.5-rc.1',setMarketPage,customIds,compareMarket,updateTabTitle,navDayOpen,applyFastTabQuote,applyWsQuote,records,state,customCoinGlassAliases,addCustomSymbol,removeCustomSymbol,queueStartup,queueMissingProxies,dailyReady,activeChartIds,extractCG,resolveCG,fetchCG,rrSnapshot,restoreCG,matchedCG,dailyAsOf,dailyHA,classifyHaSemanticDot,dailyCciSma,dailySState,renderRow,renderAll,renderActiveChart,jumpToSymbol,updateDerived,calcModel,enqueue,log,renderDiag,reorder,chooseSort,sortValue};
  }
  (window.LIQ_SHARED_STATE?.ready||Promise.resolve()).then(setup).catch(e=>console.error('[Radar setup]',e));
 })();

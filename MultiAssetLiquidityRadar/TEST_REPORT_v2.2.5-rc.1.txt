@@ -1,0 +1,20 @@
+v2.2.5-rc.1 | 2026-12-05
+基準 v2.2.4-rc.1；回復使用者要求：底部工作列不得被自由清單覆蓋，左右維持全寬。
+原版失敗：1440×900 自由清單下緣 896.1875，工作列上緣 855。
+修正後：下緣 850.1875，間距 4.8125px。
+1024×768 下緣 718.09375，工作列 723；390×844 下緣 794.796875，工作列 799。
+實際 Chromium 滑鼠拖曳、按鈕、尺寸變更、關閉/呼叫、分頁、動態高度、模擬 R2 還原及 pageerror=0 通過。
+原圖表引擎、Worker、CSS、行情計算不變。
+限制：使用固定測試行情與模擬 R2；未驗證正式網域與真實同步，遠端電腦上一輪仍離線。
+
+bottom safe {'x': 7, 'y': 86, 'width': 305, 'height': 457.1875} {'x': 430, 'y': 393, 'width': 305, 'height': 457.1875} {'x': 0, 'y': 855, 'width': 1440, 'height': 45} hit liq-custom-nav
+bottom-right {'x': 1131, 'y': 393, 'width': 305, 'height': 457.1875}
+PASS all edges {'x': 4, 'y': 4, 'width': 305, 'height': 457.1875}
+PASS hide/recall and R2 mock write {'version': 2, 'page': 1, 'closed': False, 'x': 430, 'y': 393}
+PASS R2 mock reload {'x': 430, 'y': 393, 'width': 305, 'height': 457.1875}
+PASS pagination and manage modal
+PASS footer button usable when uncovered
+PASS dynamic height add/remove
+size 1024 768 {'x': 715, 'y': 330, 'width': 305, 'height': 388.09375} {'x': 0, 'y': 723, 'width': 1024, 'height': 45} liq-custom-nav
+size 390 844 {'x': 189, 'y': 373, 'width': 196.5, 'height': 421.796875} {'x': 0, 'y': 799, 'width': 390, 'height': 45} liq-custom-nav
+PASS pageerror=0
